@@ -1,74 +1,57 @@
-/* ====================== Trip content ====================== */
-
-var SEED_ITINERARY = [
-  { day:1, date:"17 Nov", weekday:"Tuesday", stay:"Kandy", title:"Colombo Airport → Kandy",
-    items:[["Morning","Depart Bangalore, land in Colombo, pick up the rental car"],
-           ["Morning","Drive to Kandy — about 3–3.5 hrs"],["1:30 PM","Lunch"],
-           ["2:30 PM","Temple of the Sacred Tooth Relic"],["4:00 PM","Kandy Lake"],
-           ["5:00 PM","Bahirawakanda Buddha viewpoint"],["6:00 PM","Explore Kandy town"],
-           ["7:30 PM","Dinner"],["9:00 PM","Hotel / relax"]],
-    tip:"Keep it an early night — hill country driving tomorrow." },
-  { day:2, date:"18 Nov", weekday:"Wednesday", stay:"Nuwara Eliya", title:"Kandy → Nuwara Eliya",
-    items:[["8:00 AM","Breakfast, then checkout"],["—","Drive to Nuwara Eliya — about 2.5–3 hrs"],
-           ["11:30 AM","Arrive, tea plantation + tea factory"],["1:30 PM","Lunch"],
-           ["2:30 PM","Gregory Lake"],["4:00 PM","Victoria Park"],
-           ["5:00 PM","Explore town / colonial area"],["7:30 PM","Dinner"],["9:30 PM","Sleep"]],
-    tip:"Tea country and a relaxed hill-station day — one night here is enough." },
-  { day:3, date:"19 Nov", weekday:"Thursday", stay:"Ella (night 1 of 2)", title:"Nuwara Eliya → Ella",
-    items:[["8:00 AM","Breakfast"],
-           ["8:30 AM","Choose one: tea estate / Lover's Leap Waterfall / Ramboda Falls / a relaxed café"],
-           ["10:30 AM","Checkout"],["—","Drive to Ella — about 2–2.5 hrs"],
-           ["1:00 PM","Arrive, lunch, hotel check-in"],
-           ["3:00 PM","Nine Arch Bridge ⭐⭐⭐⭐⭐ and Little Adam's Peak ⭐⭐⭐⭐"],
-           ["6:00 PM","Back to hotel"],["7:30 PM","Dinner, then relax"]], tip:"" },
-  { day:4, date:"20 Nov", weekday:"Friday", stay:"Ella (night 2 of 2)", title:"Full Ella day",
-    items:[["8:30 AM","Breakfast"],
-           ["9:30 AM","Ella Rock (proper hike) or Ravana Falls + viewpoints (easier)"],
-           ["12:30 PM","Lunch"],["2:00 PM","Ella town — cafés, shopping, spa, relax at the hotel"],
-           ["7:30 PM","Dinner, then drinks"],["10:00 PM","Ella bar hopping — backpacker/social scene"]], tip:"" },
-  { day:5, date:"21 Nov", weekday:"Saturday", stay:"Mirissa", title:"Ella → Mirissa",
-    items:[["10:00 AM","Wake up (later start after Friday night), breakfast"],
-           ["11:30 AM","Checkout, leave Ella"],["—","Drive to Mirissa — about 3.5–4.5 hrs"],
-           ["4:30 PM","Arrive, check in"],["5:30 PM","Mirissa Beach, sunset, Coconut Tree Hill"],
-           ["7:30 PM","Dinner"],["9:00 PM","Beach bars — the main party night"]],
-    tip:"If you're drinking, leave the rental car at the hotel and use tuk-tuks or taxis." },
-  { day:6, date:"22 Nov", weekday:"Sunday", stay:"Colombo", title:"Mirissa → Galle → Colombo",
-    items:[["10:00 AM","Wake up, breakfast"],
-           ["11:30 AM","Beach time — pick 1–2: surfing, snorkelling, kayaking, swimming"],
-           ["1:30 PM","Lunch, then leave Mirissa"],["—","Drive to Galle — about 1–1.5 hrs"],
-           ["4:00 PM","Galle Fort — walls, lighthouse, colonial streets, cafés, shopping"],
-           ["6:30 PM","Sunset at the Fort"],["8:30 PM","Dinner, then leave for Colombo"],
-           ["—","Drive to Colombo — about 2–2.5 hrs"],["~12:00 AM","Arrive Colombo"]],
-    tip:"Your biggest combined day — pace it and don't try to do everything on the beach." },
-  { day:7, date:"23 Nov", weekday:"Monday", stay:"Departure", title:"Colombo → Departure",
-    items:[["Morning","Sightsee in Colombo"],["Afternoon","Departure flight to Bangalore"]], tip:"" }
-];
-
-// [route, duration, trip day it happens on]
-var DRIVE_LEGS = [["Airport → Kandy","~3–3.5h",1],["Kandy → N'Eliya","~2.5–3h",2],
-  ["N'Eliya → Ella","~2–2.5h",3],["Ella → Mirissa","~3.5–4.5h",5],
-  ["Mirissa → Galle","~1–1.5h",6],["Galle → Colombo","~2–2.5h",6]];
+/* ====================== Wicket Keepers ======================
+   A shared money book first (money.js: Home, Bills, Usage), with trips
+   planned from the holiday poll in the Trip tab (planner.js). */
 
 var CATEGORIES = [
-  {id:"flights",label:"Flights",icon:"✈️"},
-  {id:"stay",label:"Stay",icon:"🏨"},{id:"food",label:"Food",icon:"🍛"},
-  {id:"transport",label:"Transport",icon:"🚗"},{id:"activity",label:"Activity",icon:"🥾"},
-  {id:"shopping",label:"Shopping",icon:"🛍️"},{id:"other",label:"Other",icon:"📌"}
-];
+  {id:"food",label:"Food",icon:"🍛"},{id:"groceries",label:"Groceries",icon:"🛒",home:true},
+  {id:"transport",label:"Transport",icon:"🚗"},{id:"fun",label:"Fun",icon:"🎬",home:true},
+  {id:"shopping",label:"Shopping",icon:"🛍️"},{id:"bills",label:"Rent & bills",icon:"💡",home:true},
+  {id:"health",label:"Health",icon:"💊",home:true},{id:"flights",label:"Flights",icon:"✈️"},
+  {id:"stay",label:"Stay",icon:"🏨"},{id:"activity",label:"Activity",icon:"🥾"},
+  {id:"other",label:"Other",icon:"📌"}
+];   // home:true = everyday categories, left out of the trip budget form
 
 var VALID_CATEGORIES = CATEGORIES.map(function(c){ return c.id; });
 var MAX_DESC_LEN = 80, MAX_NAME_LEN = 40, MAX_UPI_LEN = 60, MAX_AMOUNT = 10000000;
 
 /* ---- Trip settings (shared, editable in the app) ----
-   Stored in Firestore at trip/settings. These defaults come from the
-   Sri_Lanka_Plan spreadsheet (6 adults) and are used until someone saves. */
+   Stored in Firestore at trip/settings. Until the group locks in a trip
+   from the poll there is no trip (tripId ""), and the app shows the planner. */
 var DEFAULT_SETTINGS = {
-  startDate: "2026-11-17",
-  endDate:   "2026-11-23",
-  airportRate: null,            // LKR you get for ₹1 at the airport counter, e.g. 3.40
-  budget: { flights:168000, stay:34300, food:58800, transport:53500, activity:0, shopping:0, other:0 }
+  startDate: "2026-01-01",
+  endDate:   "2026-01-01",
+  airportRate: null,            // foreign currency you get for ₹1 at the airport counter
+  budget: { flights:0, stay:0, food:0, transport:0, activity:0, shopping:0, other:0 },
+  tripId: "",
+  title: "",
+  country: "",
+  currency: "INR",
+  route: "",
+  legs: []
 };
+// Bills saved before trips were tracked belong to this old trip id.
+var LEGACY_TRIP_ID = "srilanka-2026";
+function hasTrip(){ return !!S.settings.tripId; }
 function cloneSettings(x){ return JSON.parse(JSON.stringify(x)); }
+function tripTitle(){ return S.settings.title || "the trip"; }
+function tripCountry(){ return S.settings.country || ""; }
+/** The trip's foreign currency, or "INR" for a trip inside India. */
+function tripCur(){ var c = S.settings.currency; return (c && typeof CURRENCY_INFO !== "undefined" && CURRENCY_INFO[c]) ? c : (c === "LKR" ? "LKR" : "INR"); }
+function knownCur(c){ return (typeof CURRENCY_INFO !== "undefined") ? !!CURRENCY_INFO[c] : (c === "LKR" || c === "INR"); }
+function isForeign(cur){ return !!cur && cur !== "INR"; }
+function curInfo(cur){
+  if(typeof CURRENCY_INFO !== "undefined" && CURRENCY_INFO[cur]) return CURRENCY_INFO[cur];
+  return cur === "LKR" ? { sym:"Rs", name:"Sri Lankan rupee", ref:3.4 } : { sym:cur, name:cur, ref:1 };
+}
+/** [label, time, day] for the "drive times" strip. */
+function tripLegs(){
+  if(!Array.isArray(S.settings.legs)) return [];
+  return S.settings.legs.map(function(l){ return [String(l.l||""), String(l.t||""), Number(l.d)||0]; }).filter(function(l){ return l[0]; });
+}
+/** Which trip a bill belongs to (bills from before trips existed are the first trip). */
+/** Bills added while no trip was picked yet (advances, bookings) join whichever trip comes next. */
+function billTrip(b){ return b.trip == null ? LEGACY_TRIP_ID : (b.trip || S.settings.tripId); }
+function tripBills(){ return S.bills.filter(function(b){ return billTrip(b) === S.settings.tripId; }); }
 
 var MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var WEEKDAY_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -104,23 +87,46 @@ function isDuringTrip(){
    when saved, and the rate used is stored on the bill so every phone shows
    the same number (rates are never silently re-fetched later).
    Rates are "LKR per ₹1" (≈3.45), which is how money-changers quote them. */
-function fmtLkr(v){
+function fmtCur(v, cur){
   var n = round2(v), frac = Math.round(Math.abs(n)*100) % 100 !== 0;
-  return "LKR " + Number(n).toLocaleString("en-US", { minimumFractionDigits: frac ? 2 : 0, maximumFractionDigits: 2 });
+  return cur + " " + Number(n).toLocaleString("en-US", { minimumFractionDigits: frac ? 2 : 0, maximumFractionDigits: 2 });
 }
-function money(v, cur){ return cur === "LKR" ? fmtLkr(v) : inr(v); }
-function curSymbol(cur){ return cur === "LKR" ? "Rs" : "₹"; }
+function fmtLkr(v){ return fmtCur(v, "LKR"); }
+function money(v, cur){ return isForeign(cur) ? fmtCur(v, cur) : inr(v); }
+function curSymbol(cur){ return isForeign(cur) ? curInfo(cur).sym : "₹"; }
 function inrWhole(v){ return inr(Math.round(Number(v)||0)); }
-function lkrToInr(v, lkrPerInr){ return round2(Number(v) / Number(lkrPerInr)); }
-function validRate(r){ r = Number(r); return isFinite(r) && r >= 0.5 && r <= 50; }
+function lkrToInr(v, perInr){ return round2(Number(v) / Number(perInr)); }
+/** A rate is "units of the foreign currency for ₹1". Sanity-checked against
+    a rough reference so a typo (or the wrong currency) can't slip through. */
+function validRate(r, cur){
+  r = Number(r); if(!isFinite(r) || r <= 0) return false;
+  var ref = curInfo(cur || tripCur()).ref;
+  return r >= ref/5 && r <= ref*5;
+}
+/** Rates are shown the way money-changers quote them: "₹1 = 3.4 LKR" for
+    currencies worth less than a rupee, "1 AED = ₹23.8" for the rest. */
+function rateFlipped(cur){ return curInfo(cur).ref < 1; }
+function rateText(rate, cur){
+  if(!rate) return "";
+  return rateFlipped(cur) ? ("1 " + cur + " = ₹" + (Math.round(100/rate)/100)) : ("₹1 = " + (Math.round(rate*10000)/10000) + " " + cur);
+}
+function rateToInput(rate, cur){ return rate ? (rateFlipped(cur) ? Math.round(10000/rate)/10000 : rate) : ""; }
+function inputToRate(v, cur){ v = parseFloat(v); if(!(v > 0)) return null; return Math.round((rateFlipped(cur) ? 1/v : v) * 1e8) / 1e8; }
+function rateInputHtml(id, cur, width){
+  return rateFlipped(cur)
+    ? '1 '+cur+' = ₹ <input type="number" inputmode="decimal" step="0.01" id="'+id+'" class="split-input" style="width:'+width+'px;" placeholder="'+(Math.round(100/curInfo(cur).ref)/100)+'">'
+    : '₹1 = <input type="number" inputmode="decimal" step="0.01" id="'+id+'" class="split-input" style="width:'+width+'px;" placeholder="'+curInfo(cur).ref+'"> '+cur;
+}
 
 var fxMem = {};
 /** Market rate for a date (YYYY-MM-DD). Free, no key; two mirrors; cached
     on the phone so previously-seen dates work offline. Today/future → latest. */
-function fetchLkrPerInr(ymd){
+function fetchLkrPerInr(ymd){ return fetchRate(tripCur(), ymd); }
+function fetchRate(cur, ymd){
   var tag = (!ymd || ymd >= todayYmd()) ? "latest" : ymd;
-  var cacheKey = "pw_fx_" + tag;
-  if(fxMem[tag] && (tag !== "latest" || Date.now() - fxMem[tag].at < 3*3600e3)) return Promise.resolve(fxMem[tag]);
+  var cacheKey = cur === "LKR" ? ("pw_fx_" + tag) : ("pw_fx_" + cur + "_" + tag);
+  var memKey = cur + "|" + tag;
+  if(fxMem[memKey] && (tag !== "latest" || Date.now() - fxMem[memKey].at < 3*3600e3)) return Promise.resolve(fxMem[memKey]);
   var urls = [
     "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@"+tag+"/v1/currencies/inr.json",
     "https://"+tag+".currency-api.pages.dev/v1/currencies/inr.json"
@@ -128,7 +134,7 @@ function fetchLkrPerInr(ymd){
   function attempt(i){
     if(i >= urls.length){
       var cached = null; try{ cached = JSON.parse(lsGet(cacheKey) || "null"); }catch(e){}
-      if(cached && validRate(cached.rate)) return cached;
+      if(cached && validRate(cached.rate, cur)) return cached;
       throw new Error("Couldn't get the exchange rate (no signal?)");
     }
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
@@ -136,10 +142,10 @@ function fetchLkrPerInr(ymd){
     return fetch(urls[i], ctrl ? { signal: ctrl.signal } : undefined).then(function(r){
       if(timer) clearTimeout(timer); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
       .then(function(j){
-        var rate = j && j.inr && Number(j.inr.lkr);
-        if(!validRate(rate)) throw new Error("bad rate");
-        var out = { rate: Math.round(rate*10000)/10000, date: String(j.date||ymd||""), at: Date.now() };
-        fxMem[tag] = out;
+        var rate = j && j.inr && Number(j.inr[cur.toLowerCase()]);
+        if(!validRate(rate, cur)) throw new Error("bad rate");
+        var out = { rate: Math.round(rate*1e6)/1e6, date: String(j.date||ymd||""), at: Date.now() };
+        fxMem[memKey] = out;
         lsSet(cacheKey, JSON.stringify(out));
         return out;
       })
@@ -151,12 +157,17 @@ function fetchLkrPerInr(ymd){
 
 /** Parses an item's time label ("2:30 PM") against a given day's Date. Returns a Date or null for non-clock labels like "Morning"/"—". */
 function parseItemTime(baseDate, timeStr){
-  var m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(String(timeStr||"").trim());
+  // Accepts "2:30 PM", "2pm", "2.30pm", "14:30", "0930".
+  var t = String(timeStr||"").trim().toLowerCase().replace(/\./g,":").replace(/\s+/g," ");
+  var m = /^(\d{1,2})(?::?(\d{2}))?\s*(am|pm|a\.m|p\.m)?$/.exec(t);
   if(!m || !baseDate) return null;
-  var h = parseInt(m[1],10) % 12;
-  if(/pm/i.test(m[3])) h += 12;
+  var h = parseInt(m[1],10), min = m[2] ? parseInt(m[2],10) : 0;
+  if(!m[2] && !m[3]) return null;          // a bare "3" isn't a time
+  if(min > 59) return null;
+  if(m[3]){ if(h < 1 || h > 12) return null; h = h % 12; if(m[3].charAt(0) === "p") h += 12; }
+  else if(h > 23) return null;
   var d = new Date(baseDate.getTime());
-  d.setHours(h, parseInt(m[2],10), 0, 0);
+  d.setHours(h, min, 0, 0);
   return d;
 }
 
@@ -173,7 +184,7 @@ try{
 } catch(e){}
 
 var S = { me:"", myPhoto:"", joined:false, people:[], bills:[], settlements:[], itinerary:[], settings: cloneSettings(DEFAULT_SETTINGS), fetchedAt:"" };
-var activeTab = "now";
+var activeTab = "home";
 var openDay = 1;
 var booted = false;
 var syncState = "ok";
@@ -216,12 +227,37 @@ function catIcon(id){
     or Google Maps in a normal browser tab everywhere else. No platform
     sniffing needed — https://maps.google.com links are handled natively by
     both platforms' map apps when tapped. */
-function mapsUrl(place){
-  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place);
+function cleanPlace(s){
+  return String(s||"")
+    .replace(/\([^)]*\)/g, " ")                 // "(night 1 of 2)"
+    .replace(/\s+[—–-]\s+.*$/, "")                // "— about 2–2.5 hrs"
+    .replace(/[⭐★]+/g, " ")
+    .replace(/\s+/g, " ").trim();
 }
-function mapsBtnHtml(place, extraStyle){
-  if(!place) return "";
-  return '<a class="map-pin" href="'+esc(mapsUrl(place))+'" target="_blank" rel="noopener" '+
+/** Town of a day's stay, for giving map searches some context. */
+function stayTown(stay){
+  var t = cleanPlace(stay);
+  return /^(departure|—|-|tbd)?$/i.test(t) ? "" : t;
+}
+function mapsUrl(place, town, country){
+  var p = cleanPlace(place);
+  country = country != null ? country : tripCountry();
+  var hasC = function(x){ return !country || x.toLowerCase().indexOf(country.toLowerCase()) >= 0; };
+  var drive = /^(drive|head|transfer|go)\s+(back\s+)?to\s+(.+)$/i.exec(p);
+  var ctx = function(x){
+    var q = x;
+    if(town && q.toLowerCase().indexOf(town.toLowerCase()) < 0) q += ", " + town;
+    if(!hasC(q)) q += ", " + country;
+    return q;
+  };
+  if(drive) return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(drive[3] + (hasC(drive[3]) ? "" : ", " + country));
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ctx(p));
+}
+/** Plan lines that aren't a place you'd look up on a map. */
+var NOT_A_PLACE = /^(check in|fly |travel |dinner: try|try |breakfast|free day|slow morning|explore .* at your own pace|head home|head back|last-minute|rest\b)/i;
+function mapsBtnHtml(place, extraStyle, town, country){
+  if(!cleanPlace(place) || NOT_A_PLACE.test(String(place).trim())) return "";
+  return '<a class="map-pin" href="'+esc(mapsUrl(place, town, country))+'" target="_blank" rel="noopener" '+
     'title="Open in Maps" onclick="event.stopPropagation()" style="'+(extraStyle||"")+'">📍</a>';
 }
 
@@ -237,7 +273,8 @@ function toast(msg, bad){
   t.textContent = msg;
   t.className = "toast show" + (bad?" bad":"");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.className = "toast" + (bad?" bad":""); }, 2600);
+  var ms = Math.min(7000, Math.max(bad ? 4500 : 2600, String(msg).length * 55));
+  toastTimer = setTimeout(function(){ t.className = "toast" + (bad?" bad":""); }, ms);
 }
 
 /* ====================== Balance engine ====================== */
@@ -340,6 +377,25 @@ function computeBalances(){
   return out;
 }
 
+/** How one person's balance adds up, in paise: what they paid for the group,
+    their share of bills, and payments sent/received. paid − share + sent − received = balance. */
+function computeBreakdown(email){
+  var r = { paid:0, share:0, sent:0, received:0, bills:[] };
+  S.bills.forEach(function(b){
+    var sh = billSharesPaise(b), tot = 0;
+    Object.keys(sh).forEach(function(e){ tot += sh[e]; });
+    if(b.paidBy === email) r.paid += tot;
+    if(sh[email]) r.share += sh[email];
+    if(b.paidBy === email || sh[email]) r.bills.push({ b:b, share: sh[email] || 0, paid: b.paidBy === email ? tot : 0 });
+  });
+  S.settlements.forEach(function(x){
+    var p = Math.round(x.amount*100);
+    if(x.from === email) r.sent += p;
+    if(x.to === email) r.received += p;
+  });
+  return r;
+}
+
 function computeSettlements(bal){
   var creditors = [], debtors = [];
   Object.keys(bal).forEach(function(e){
@@ -371,7 +427,7 @@ function validateBillCore(payload, peopleEmails){
   if(VALID_CATEGORIES.indexOf(category)===-1) category = "other";
 
   var paidBy = normEmail(payload && payload.paidBy);
-  if(peopleEmails.indexOf(paidBy)===-1) throw new Error("Whoever paid needs to have joined the trip first.");
+  if(peopleEmails.indexOf(paidBy)===-1) throw new Error("Whoever paid needs to have joined the group first.");
 
   var splitMode = String((payload && payload.splitMode) || "equal").toLowerCase();
   if(["equal","exact","shares","itemized"].indexOf(splitMode)===-1) splitMode = "equal";
@@ -390,7 +446,7 @@ function validateBillCore(payload, peopleEmails){
       ipeople = ipeople.filter(function(e,idx){ return ipeople.indexOf(e)===idx; });
       if(!ipeople.length) throw new Error('Pick who shared "'+idesc+'".');
       ipeople.forEach(function(e){
-        if(peopleEmails.indexOf(e)===-1) throw new Error("Everyone in the split needs to have joined the trip first.");
+        if(peopleEmails.indexOf(e)===-1) throw new Error("Everyone in the split needs to have joined the group first.");
         if(allPeople.indexOf(e)===-1) allPeople.push(e);
       });
       var imode = (ri.mode==="percent") ? "percent" : "equal";
@@ -428,7 +484,9 @@ function validateBillCore(payload, peopleEmails){
 
   var amount = round2(payload && payload.amount);
   if(!isFinite(amount) || amount<=0) throw new Error("Enter an amount greater than zero.");
-  if(amount > MAX_AMOUNT) throw new Error("That amount looks too large — check the digits.");
+  // The cap is in ₹: a 12,000,000 rupiah villa is only about ₹64k.
+  var capRate = (payload && isForeign(payload.currency) && payload.fx && Number(payload.fx.rate) > 1) ? Number(payload.fx.rate) : 1;
+  if(amount / capRate > MAX_AMOUNT) throw new Error("That amount looks too large — check the digits.");
 
   var rawSplit = (payload && payload.split) || [];
   if(!Array.isArray(rawSplit)) rawSplit = [];
@@ -436,7 +494,7 @@ function validateBillCore(payload, peopleEmails){
   for(var i=0;i<rawSplit.length;i++){
     var e = normEmail(rawSplit[i]);
     if(e && split.indexOf(e)===-1){
-      if(peopleEmails.indexOf(e)===-1) throw new Error("Everyone in the split needs to have joined the trip first.");
+      if(peopleEmails.indexOf(e)===-1) throw new Error("Everyone in the split needs to have joined the group first.");
       split.push(e);
     }
   }
@@ -480,12 +538,12 @@ function validateBill(payload, peopleEmails){
   var out = validateBillCore(payload, peopleEmails);
   var billDate = ymdToDate(payload && payload.billDate) ? payload.billDate : todayYmd();
   out.billDate = billDate;
-  var cur = (payload && payload.currency === "LKR") ? "LKR" : "INR";
+  var cur = (payload && isForeign(payload.currency) && knownCur(payload.currency)) ? payload.currency : "INR";
   out.currency = cur;
   if(cur === "INR"){ out.origAmount = null; out.fx = null; return out; }
 
   var fx = payload.fx || {};
-  if(!validRate(fx.rate)) throw new Error("Set the exchange rate first (LKR for ₹1).");
+  if(!validRate(fx.rate, cur)) throw new Error("Set the exchange rate first ("+cur+").");
   var rate = Number(fx.rate);
   out.fx = { rate: rate, source: (["day","airport","manual"].indexOf(fx.source) >= 0 ? fx.source : "manual"), date: String(fx.date || billDate) };
 
@@ -549,6 +607,10 @@ function updateOfflineBanner(){
 window.addEventListener("online", function(){ isOffline = false; updateOfflineBanner(); });
 window.addEventListener("offline", function(){ isOffline = true; updateOfflineBanner(); });
 
+/** True when a snapshot came only from this phone's offline cache — an empty
+    cached result can't be trusted to mean "nothing exists on the server". */
+function fromCacheOnly(snap){ return !!(snap && snap.metadata && snap.metadata.fromCache); }
+
 function docId(email){
   // Firestore doc IDs can't contain '/'; emails are otherwise safe.
   return email.replace(/\//g,"_");
@@ -611,7 +673,15 @@ function rebuildState(){
     var d = doc.data();
     if(ymdToDate(d.startDate)) settings.startDate = d.startDate;
     if(ymdToDate(d.endDate) && d.endDate >= settings.startDate) settings.endDate = d.endDate;
-    settings.airportRate = validRate(d.airportRate) ? Number(d.airportRate) : null;
+    if(typeof d.tripId === "string" && d.tripId){
+      settings.tripId = d.tripId;
+      settings.title = cleanText(d.title, 40) || "Trip";
+      settings.country = cleanText(d.country, 40);
+      settings.currency = knownCur(d.currency) ? d.currency : "INR";
+      settings.route = cleanText(d.route, 200);
+      settings.legs = Array.isArray(d.legs) ? d.legs.filter(function(l){ return l && typeof l === "object"; }).slice(0, 12) : [];
+    }
+    settings.airportRate = (isForeign(settings.currency) && validRate(d.airportRate, settings.currency)) ? Number(d.airportRate) : null;
     if(d.budget && typeof d.budget === "object"){
       CATEGORIES.forEach(function(c){
         if(!(c.id in d.budget)) return;   // keep the default for categories added later
@@ -656,9 +726,10 @@ function rebuildState(){
       splitShares: d.splitShares || null,
       items: Array.isArray(d.items) ? d.items.map(cleanStoredItem).filter(Boolean) : null,
       extras: Array.isArray(d.extras) ? d.extras.map(cleanStoredExtra).filter(Boolean) : null,
-      currency: d.currency === "LKR" ? "LKR" : "INR",
-      origAmount: (d.currency === "LKR" && Number(d.origAmount) > 0) ? Number(d.origAmount) : null,
-      fx: (d.currency === "LKR" && d.fx && validRate(d.fx.rate)) ? d.fx : null,
+      currency: (isForeign(d.currency) && knownCur(d.currency)) ? d.currency : "INR",
+      origAmount: (isForeign(d.currency) && knownCur(d.currency) && Number(d.origAmount) > 0) ? Number(d.origAmount) : null,
+      fx: (isForeign(d.currency) && knownCur(d.currency) && d.fx && validRate(d.fx.rate, d.currency)) ? d.fx : null,
+      trip: typeof d.trip === "string" ? d.trip : null,
       billDate: ymdToDate(d.billDate) ? d.billDate : (tsToIso(d.createdAt) ? dateToYmd(new Date(tsToIso(d.createdAt))) : ""),
       addedBy: normEmail(d.addedBy)
     });
@@ -681,13 +752,7 @@ function rebuildState(){
   });
 
   var itinerary = [];
-  if(itinerarySnap.empty){
-    // Nobody has synced the itinerary yet — fall back to the built-in seed
-    // data so the app still works, and seed Firestore once so edits persist.
-    itinerary = SEED_ITINERARY.slice();
-    // Only members may write it, so wait until this person has joined.
-    if(people.some(function(p){ return p.email === S.me; })) seedItineraryOnce();
-  } else {
+  {
     itinerarySnap.forEach(function(doc){
       var d = doc.data();
       itinerary.push({
@@ -730,11 +795,12 @@ function rebuildState(){
   S.joined = joined;
   S.fetchedAt = new Date().toISOString();
 
-  setSync("ok");
+  setSync(pendingWrites > 0 ? "busy" : "ok");
   // The first member to open the app (the organiser) becomes the admin who
   // approves join requests. Rules only allow creating this list once.
-  if(joined && admins === null) ensureAdmins();
+  if(joined && admins === null && !fromCacheOnly(tripSnap)) ensureAdmins();
   if(joined && isAdmin()) startRequestsListener(); else stopRequestsListener();
+  if(typeof plannerStart === "function"){ if(joined) plannerStart(); else plannerStop(); }
   if(!booted){
     if(!joined){
       // Only draw the join form once — later snapshots (other people adding
@@ -770,14 +836,16 @@ function itemsFromFirestore(items){
    New people sign in with Google and send a join request (requests/{email}).
    An admin approves it, which creates their people/{email} doc — only then
    can they read or write anything. Rules enforce all of this. */
-var ORGANISER_EMAIL = "harshithhb17@gmail.com";
 var adminsCreating = false;
 function isAdmin(){ return (S.admins || []).indexOf(S.me) >= 0; }
 function ensureAdmins(){
   if(adminsCreating) return;
   adminsCreating = true;
-  db.collection("trip").doc("admins").set({ emails: [S.me] })
-    .catch(function(err){ console.warn("Couldn't create admin list:", err && err.code); });
+  // Only ever CREATE the list — never overwrite one this phone hasn't seen yet.
+  var ref = db.collection("trip").doc("admins");
+  db.runTransaction(function(tx){
+    return tx.get(ref).then(function(d){ if(!d.exists) tx.set(ref, { emails: [S.me] }); });
+  }).catch(function(err){ adminsCreating = false; console.warn("Couldn't create admin list:", err && err.code); });
 }
 function appLink(){ return location.origin + location.pathname; }
 
@@ -801,7 +869,7 @@ function stopRequestsListener(){
   S.requests = [];
 }
 function updateRequestBadge(){
-  var btn = document.querySelector('.tab-btn[data-tab="balances"]');
+  var btn = document.querySelector('.tab-btn[data-tab="home"]');
   if(!btn) return;
   var n = (S.requests || []).length, badge = btn.querySelector(".tab-badge");
   if(n && !badge){ badge = document.createElement("span"); badge.className = "tab-badge"; btn.appendChild(badge); }
@@ -853,22 +921,6 @@ function restartListeners(){
   startListeners();
 }
 
-function seedItineraryOnce(){
-  if(itinerarySeeded) return;
-  itinerarySeeded = true;
-  var batch = db.batch();
-  SEED_ITINERARY.forEach(function(d){
-    var ref = db.collection("itinerary").doc("day" + d.day);
-    batch.set(ref, {
-      day: d.day, date: d.date, weekday: d.weekday, stay: d.stay,
-      title: d.title, items: itemsToFirestore(d.items), tip: d.tip||""
-    }, { merge:true });
-  });
-  batch.commit().catch(function(err){
-    console.warn("Itinerary seed failed, will retry:", err && err.code);
-    itinerarySeeded = false;   // try again on the next snapshot (e.g. after joining)
-  });
-}
 
 function startListeners(){
   if(unsubPeople) return;   // already listening
@@ -904,7 +956,7 @@ function serverFail(err){
     return;
   }
   setSync("err");
-  var msg = (err && err.message) ? err.message : "Couldn't reach the trip database.";
+  var msg = (err && err.message) ? err.message : "Couldn't reach the shared book.";
   if(!booted){
     var sp = document.getElementById("boot-spinner");
     if(sp) sp.style.display = "none";
@@ -977,11 +1029,12 @@ function writeOp(promise, okMsg, btn){
 function requireMember(){
   var found = false;
   for(var i=0;i<S.people.length;i++) if(S.people[i].email===S.me){ found=true; break; }
-  if(!found) throw new Error("Join the trip first, then add bills.");
+  if(!found) throw new Error("Join the group first, then add bills.");
 }
 
 /* ---- Write actions (replace google.script.run calls) ---- */
 
+var ORGANISER_EMAIL = "harshithhb17@gmail.com";
 function requestToJoin(name, upi){
   var cleanName = cleanText(name, MAX_NAME_LEN);
   if(!cleanName) return Promise.reject(new Error("Add your name so the group knows who you are."));
@@ -1022,6 +1075,7 @@ function addBill(payload){
       items: bill.items || null,
       extras: bill.extras && bill.extras.length ? bill.extras : null,
       currency: bill.currency, origAmount: bill.origAmount, fx: bill.fx, billDate: bill.billDate,
+      trip: typeof payload.trip === "string" ? payload.trip : EVERYDAY,
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       deleted: false
@@ -1034,7 +1088,7 @@ function updateBill(id, payload){
     requireMember();
     var peopleEmails = S.people.map(function(p){ return p.email; });
     var bill = validateBill(payload, peopleEmails);
-    return db.collection("bills").doc(id).update({
+    return db.collection("bills").doc(id).update(Object.assign(typeof payload.trip === "string" ? { trip: payload.trip } : {}, {
       desc: bill.desc, amount: bill.amount, category: bill.category,
       paidBy: bill.paidBy, split: bill.split,
       splitMode: bill.splitMode,
@@ -1044,7 +1098,7 @@ function updateBill(id, payload){
       extras: bill.extras && bill.extras.length ? bill.extras : null,
       currency: bill.currency, origAmount: bill.origAmount, fx: bill.fx, billDate: bill.billDate,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
+    }));
   } catch(e){ return Promise.reject(e); }
 }
 
@@ -1063,7 +1117,7 @@ function addSettlement(fromEmail, toEmail, amount){
     var peopleEmails = S.people.map(function(p){ return p.email; });
     var from = normEmail(fromEmail), to = normEmail(toEmail), amt = round2(amount);
     if(peopleEmails.indexOf(from)===-1 || peopleEmails.indexOf(to)===-1)
-      throw new Error("Both people need to have joined the trip.");
+      throw new Error("Both people need to have joined the group.");
     if(from===to) throw new Error("A payment needs two different people.");
     if(!isFinite(amt) || amt<=0) throw new Error("Enter an amount greater than zero.");
     if(amt > MAX_AMOUNT) throw new Error("That amount looks too large — check the digits.");
@@ -1109,8 +1163,8 @@ function buildShell(){
   document.getElementById("app").innerHTML =
     '<header class="topbar">'+
       '<div class="topbar-row"><h1 class="trip-title"><img class="logo-sm" src="icon-192.png" alt="">Wicket Keepers</h1>'+
-      '<button class="hdr-gear" data-action="trip-settings" aria-label="Trip settings" title="Trip settings">⚙️</button></div>'+
-      '<div class="route-line">Colombo Airport → Kandy → Nuwara Eliya → Ella → Mirissa → Galle → Colombo</div>'+
+      '<button class="hdr-gear" data-action="trip-settings" aria-label="Settings" title="Settings">⚙️</button></div>'+
+      '<div class="route-line" id="route-line"></div>'+
       '<div class="whoami">'+
         '<span class="me"><span class="sync-dot" id="sync-dot"></span><span id="me-label"></span></span>'+
         '<button id="btn-profile">Edit</button>'+
@@ -1120,11 +1174,11 @@ function buildShell(){
     '<main id="view"></main>'+
     '<button class="fab" id="fab" aria-label="Add a bill">+</button>'+
     '<nav class="tabbar" id="tabbar">'+
-      '<button class="tab-btn" data-tab="now"><span class="ic">📍</span>Now</button>'+
-      '<button class="tab-btn" data-tab="itinerary"><span class="ic">🗓️</span>Plan</button>'+
-      '<button class="tab-btn" data-tab="balances"><span class="ic">⚖️</span>Balances</button>'+
+      '<button class="tab-btn" data-tab="home"><span class="ic">🏠</span>Home</button>'+
       '<button class="tab-btn" data-tab="bills"><span class="ic">🧾</span>Bills</button>'+
+      '<button class="tab-btn" data-tab="usage"><span class="ic">📊</span>Usage</button>'+
       '<button class="tab-btn" data-tab="settle"><span class="ic">🤝</span>Settle</button>'+
+      '<button class="tab-btn" data-tab="itinerary"><span class="ic">✈️</span>Trip</button>'+
     '</nav>';
 
   document.getElementById("tabbar").addEventListener("click", function(e){
@@ -1140,7 +1194,7 @@ function buildShell(){
   // Keep the "Now" view fresh even if nobody touches the app — re-render
   // every minute so "up next" and the countdown stay accurate.
   if(nowTimer) clearInterval(nowTimer);
-  nowTimer = setInterval(function(){ if(booted && activeTab==="now") render(); }, 60000);
+  nowTimer = setInterval(function(){ if(booted && activeTab==="itinerary" && typeof planMode !== "undefined" && planMode==="now") render(); }, 60000);
 }
 
 function setTab(tab){
@@ -1148,7 +1202,7 @@ function setTab(tab){
   var btns = document.querySelectorAll(".tab-btn");
   for(var i=0;i<btns.length;i++) btns[i].classList.toggle("active", btns[i].dataset.tab===tab);
   var fab = document.getElementById("fab");
-  if(fab) fab.style.display = (tab==="itinerary" || tab==="now") ? "none" : "block";
+  if(fab) fab.style.display = (tab==="home" || tab==="bills" || tab==="usage") ? "block" : "none";
   render();
   var v = document.getElementById("view");
   if(v) v.scrollTop = 0;
@@ -1158,13 +1212,19 @@ function render(){
   if(!booted) return;
   var me = person(S.me);
   document.getElementById("me-label").textContent = me.name + (me.upi ? " · " + me.upi : "");
+  var rl = document.getElementById("route-line");
+  if(rl) rl.textContent = activeTab==="itinerary" ? (hasTrip() ? (S.settings.route || tripTitle()) : "Planning the next holiday ✨") : headerLine();
 
   var v = document.getElementById("view");
-  if(activeTab==="now") v.innerHTML = requestsCardHtml() + viewNow();
-  else if(activeTab==="itinerary") v.innerHTML = viewItinerary();
-  else if(activeTab==="balances") v.innerHTML = requestsCardHtml() + viewBalances();
+  // Someone else's bill can arrive mid-search: keep the cursor in the box.
+  var ae = document.activeElement, caret = ae && ae.id === "bill-q" ? ae.value.length : -1;
+  if(activeTab==="home") v.innerHTML = requestsCardHtml() + viewHome();
   else if(activeTab==="bills") v.innerHTML = viewBills();
+  else if(activeTab==="usage") v.innerHTML = viewUsage();
+  else if(activeTab==="itinerary") v.innerHTML = viewTrip();
   else v.innerHTML = viewSettle();
+  var bq = caret >= 0 && document.getElementById("bill-q");
+  if(bq){ bq.focus(); try{ bq.setSelectionRange(caret, caret); }catch(e){} }
   updateRequestBadge();
 }
 
@@ -1173,8 +1233,17 @@ function render(){
 function budgetChipHtml(){
   var b = budgetSummary();
   return '<div class="now-chip" data-action="goto-plan" style="cursor:pointer;"><div class="nc-k">Trip spend</div>'+
-    '<div class="nc-v'+(b.budget>0 && b.spent>b.budget?' neg':'')+'">'+inrWhole(b.spent)+'<span class="muted" style="font-size:12px;font-weight:500;"> / '+inrWhole(b.budget)+'</span></div>'+
-    barHtml(b.spent, b.budget)+'</div>';
+    '<div class="nc-v'+(b.budget>0 && b.spent>b.budget?' neg':'')+'">'+inrWhole(b.spent)+'<span class="muted" style="font-size:12px;font-weight:500;"> / '+(b.budget > 0 ? inrWhole(b.budget) : 'no budget yet')+'</span></div>'+
+    (b.budget > 0 ? barHtml(b.spent, b.budget) : '')+'</div>';
+}
+
+/** What the group (and you) spent today — handy for "how are we doing". */
+function todayChipHtml(){
+  var t = todayYmd(), g = 0, mine = 0, n = 0;
+  tripBills().forEach(function(b){ if(b.billDate === t){ n++; g += b.amount; mine += Number(billShares(b)[S.me]) || 0; } });
+  return '<div class="now-chip" data-action="goto-bills" style="cursor:pointer;"><div class="nc-k">Spent today</div>'+
+    '<div class="nc-v">'+inrWhole(g)+'</div><div class="muted" style="font-size:11.5px;margin-top:2px;">'+
+    (n ? 'your share '+inrWhole(mine)+' · '+n+' bill'+(n===1?'':'s') : 'no bills yet today')+'</div></div>';
 }
 
 function viewNow(){
@@ -1208,16 +1277,16 @@ function viewNow(){
       '</div>'+
       '<div class="section-label">First up</div>'+
       '<div class="card">'+days[0].items.slice(0,4).map(function(it){
-        return '<div class="item-row"><div class="item-time">'+esc(it[0])+'</div><div class="item-text">'+esc(it[1])+'</div>'+mapsBtnHtml(it[1])+'</div>';
+        return '<div class="item-row"><div class="item-time">'+esc(it[0])+'</div><div class="item-text">'+esc(it[1])+'</div>'+mapsBtnHtml(it[1], "", stayTown(days[0].stay))+'</div>';
       }).join("")+'</div>';
   }
 
   // Trip finished.
   if(tripEnd && now >= tripEnd){
-    var total = S.bills.reduce(function(s,b){ return s+b.amount; }, 0);
+    var tb = tripBills(), total = tb.reduce(function(s,b){ return s+b.amount; }, 0);
     return '<div class="card now-hero">'+
         '<div class="now-hero-lbl">🎉 Trip complete</div>'+
-        '<div class="now-hero-sub">'+inr(total)+' logged across '+S.bills.length+' bill'+(S.bills.length===1?"":"s")+'</div>'+
+        '<div class="now-hero-sub">'+inr(total)+' logged across '+tb.length+' bill'+(tb.length===1?"":"s")+'</div>'+
       '</div>'+
       '<div class="now-chips">'+balChip+budgetChipHtml()+'</div>'+
       '<div class="muted" style="font-size:12.5px;padding:10px 2px;">Head to Settle to clear any last balances.</div>';
@@ -1238,15 +1307,16 @@ function viewNow(){
 
   var d = todayEntry.d, baseDate = todayEntry.date;
   var itemsWithTime = d.items.map(function(it){ return { it:it, t: parseItemTime(baseDate, it[0]) }; });
-  var nextItem = itemsWithTime.filter(function(x){ return x.t && x.t > now; })[0];
+  var nextItem = itemsWithTime.filter(function(x){ return x.t && x.t > now; })
+    .sort(function(a,b){ return a.t - b.t; })[0];
   var pastCount = itemsWithTime.filter(function(x){ return x.t && x.t <= now; }).length;
 
   var upNext = nextItem
-    ? '<div class="now-hero-lbl">Up next</div><div class="now-hero-sub" style="font-size:17px;font-weight:600;">'+esc(nextItem.it[1])+mapsBtnHtml(nextItem.it[1],"margin-left:6px;")+'</div><div class="now-hero-time">'+esc(nextItem.it[0])+'</div>'
+    ? '<div class="now-hero-lbl">Up next</div><div class="now-hero-sub" style="font-size:17px;font-weight:600;">'+esc(nextItem.it[1])+mapsBtnHtml(nextItem.it[1],"margin-left:6px;", stayTown(d.stay))+'</div><div class="now-hero-time">'+esc(nextItem.it[0])+'</div>'
     : '<div class="now-hero-lbl">Today</div><div class="now-hero-sub" style="font-size:17px;font-weight:600;">'+esc(d.title)+'</div>';
 
-  var todaysLegs = DRIVE_LEGS.filter(function(l){ return l[2] === d.day; });
-  var nextLeg = DRIVE_LEGS.filter(function(l){ return l[2] > d.day; })[0];
+  var todaysLegs = tripLegs().filter(function(l){ return l[2] === d.day; });
+  var nextLeg = tripLegs().filter(function(l){ return l[2] > d.day; })[0];
   var legChip = todaysLegs.length
     ? '<div class="now-chip"><div class="nc-k">Today\'s drive</div><div class="nc-v" style="font-size:13.5px;">'+
         todaysLegs.map(function(l){ return esc(l[0])+' · '+esc(l[1]); }).join('<br>')+'</div></div>'
@@ -1258,31 +1328,40 @@ function viewNow(){
     var done = x.t && x.t <= now;
     var isNext = nextItem && x.it===nextItem.it;
     return '<div class="item-row'+(done?" now-done":"")+(isNext?" now-next":"")+'"><div class="item-time">'+esc(x.it[0])+'</div>'+
-      '<div class="item-text">'+esc(x.it[1])+(isNext?' <span class="now-badge">NEXT</span>':'')+'</div>'+mapsBtnHtml(x.it[1])+'</div>';
+      '<div class="item-text">'+esc(x.it[1])+(isNext?' <span class="now-badge">NEXT</span>':'')+'</div>'+mapsBtnHtml(x.it[1], "", stayTown(d.stay))+'</div>';
   }).join("");
 
   return '<div class="card now-hero">'+upNext+
       '<div class="now-hero-foot">Day '+d.day+' of '+days.length+' · Staying in '+esc(d.stay)+'</div>'+
     '</div>'+
-    '<div class="now-chips">'+balChip+legChip+'</div><div class="now-chips">'+budgetChipHtml()+'</div>'+
+    '<div class="now-chips">'+balChip+legChip+'</div><div class="now-chips">'+todayChipHtml()+budgetChipHtml()+'</div>'+
     '<div class="section-label">Today\'s schedule</div>'+
     '<div class="card">'+restOfDay+'</div>'+
     (d.tip ? '<div class="day-tip" style="margin:10px 2px;">📝 '+esc(d.tip)+'</div>' : '');
 }
 
+/** Trip tab before any trip is chosen: straight into the poll. */
+function viewNoTrip(){
+  if(typeof viewPlanner !== "function") return '<div class="empty"><span class="big">🧭</span>Loading…</div>';
+  return viewPlanner();
+}
+
 function viewItinerary(){
-  var legs = DRIVE_LEGS.map(function(l){
+  var hasPlanner = typeof viewPlanner === "function";
+  if(!hasTrip()) return hasPlanner ? viewPlanner() : '<div class="empty"><span class="big">🗓️</span>No trip yet</div>';
+  if(hasPlanner && planMode === "next") return planToggleHtml() + viewPlanner();
+  var legs = tripLegs().map(function(l){
     return '<div class="ref-chip"><div class="k">'+esc(l[0])+'</div><div class="v">'+esc(l[1])+'</div></div>';
   }).join("");
   var days = S.itinerary.map(function(d){
     var items = d.items.map(function(it){
       return '<div class="item-row"><div class="item-time">'+esc(it[0])+'</div>'+
              '<div class="item-text">'+esc(it[1])+'</div>'+
-             mapsBtnHtml(it[1])+'</div>';
+             mapsBtnHtml(it[1], "", stayTown(d.stay))+'</div>';
     }).join("");
     var tip = d.tip ? '<div class="day-tip">📝 '+esc(d.tip)+'</div>' : "";
     var editBtn = '<button class="btn btn-ghost btn-sm" data-action="edit-day" data-day="'+d.day+'" style="margin-top:10px;">✏️ Edit this day</button>';
-    var stayPin = mapsBtnHtml(d.stay, "margin-left:6px;");
+    var stayPin = stayTown(d.stay) ? mapsBtnHtml(stayTown(d.stay), "margin-left:6px;") : "";
     return '<div class="day-card'+(d.day===openDay?" open":"")+'">'+
       '<button class="day-head" data-action="toggle-day" data-day="'+d.day+'">'+
         '<div class="day-num">'+d.day+'</div>'+
@@ -1292,13 +1371,14 @@ function viewItinerary(){
       '<div class="day-body"><div class="day-body-in">'+items+tip+editBtn+'</div></div></div>';
   }).join("");
 
-  return '<div class="plan-top">'+
+  return (hasPlanner ? planToggleHtml() : '') +
+         '<div class="plan-top">'+
            '<div><div class="plan-dates">'+esc(tripRangeLabel())+' · '+S.itinerary.length+' day'+(S.itinerary.length===1?'':'s')+'</div>'+
-           '<div class="muted" style="font-size:12px;">Dates, budget and airport rate live in Trip settings</div></div>'+
+           '<div class="muted" style="font-size:12px;">Dates, budget'+(isForeign(tripCur()) ? ' and airport rate' : '')+' live in Trip settings</div></div>'+
            '<button class="btn btn-ghost btn-sm" data-action="trip-settings">⚙️ Trip settings</button>'+
          '</div>'+
          viewBudgetCard()+
-         '<div class="section-label">Drive times</div><div class="ref-scroller">'+legs+'</div>'+
+         (legs ? '<div class="section-label">'+"Getting around"+'</div><div class="ref-scroller">'+legs+'</div>' : '')+
          '<div class="section-label">Day by day</div>'+days;
 }
 
@@ -1307,7 +1387,7 @@ function viewItinerary(){
 function spendByCategory(){
   var m = {};
   CATEGORIES.forEach(function(c){ m[c.id] = 0; });
-  S.bills.forEach(function(b){
+  tripBills().forEach(function(b){
     var k = m.hasOwnProperty(b.category) ? b.category : "other";
     m[k] = round2(m[k] + b.amount);
   });
@@ -1319,7 +1399,7 @@ function budgetSummary(){
   var spent = 0, budget = 0;
   CATEGORIES.forEach(function(c){ spent += sp[c.id]; budget += Number(bud[c.id]) || 0; });
   var mine = 0;
-  S.bills.forEach(function(b){ mine += Number(billShares(b)[S.me]) || 0; });
+  tripBills().forEach(function(b){ mine += Number(billShares(b)[S.me]) || 0; });
   return { byCat: sp, spent: round2(spent), budget: round2(budget), mine: round2(mine) };
 }
 
@@ -1359,21 +1439,51 @@ function saveTripSettings(data){
     if(!a || !b) throw new Error("Pick both a start and an end date.");
     if(b < a) throw new Error("The trip can't end before it starts.");
     if(Math.round((b - a) / 86400000) + 1 > 30) throw new Error("Keep the trip to 30 days or fewer.");
-    if(data.airportRate != null && !validRate(data.airportRate)) throw new Error("Airport rate should be the LKR you get for ₹1 — something like 3.4.");
-    return db.collection("trip").doc("settings").set({
+    var cur = (data.currency && knownCur(data.currency)) ? data.currency : tripCur();
+    if(!isForeign(cur)) data.airportRate = null;
+    if(data.airportRate != null && !validRate(data.airportRate, cur)) throw new Error("That airport rate looks off — "+cur+" is usually around "+rateText(curInfo(cur).ref, cur)+".");
+    var extra = {};
+    if(data.country != null){
+      var c = cleanText(data.country, 40);
+      if(!c) throw new Error("Add the country you're going to.");
+      extra.country = c; extra.currency = cur;
+    }
+    return db.collection("trip").doc("settings").set(Object.assign(extra, {
       startDate: data.startDate,
       endDate: data.endDate,
-      airportRate: data.airportRate == null ? null : Math.round(Number(data.airportRate) * 10000) / 10000,
+      airportRate: data.airportRate == null ? null : Math.round(Number(data.airportRate) * 1e8) / 1e8,
       budget: data.budget,
       updatedBy: S.me,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge:true });
+    }), { merge:true });
   } catch(e){ return Promise.reject(e); }
 }
 
+function shareInvite(){
+  var link = appLink(), text = "Split bills with us on Wicket Keepers — open the link, sign in with Google and tap Ask to join.";
+  if(navigator.share){
+    navigator.share({ title:"Wicket Keepers", text:text, url:link }).catch(function(){});
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(text+"\n"+link).then(function(){ toast("Link copied"); }, function(){ toast(link); });
+  } else toast(link);
+}
+
 function openTripSettingsSheet(){
+  if(!hasTrip()){
+    openSheetHtml(
+      '<h3>Settings</h3>'+
+      '<div class="field"><label>Invite friends</label>'+
+        '<div class="invite-box"><div class="muted" style="font-size:13px;">They open the link, sign in with Google and ask to join. '+
+          (isAdmin() ? 'You approve them.' : 'The organiser approves them.')+'</div>'+
+          '<button class="btn btn-brand btn-sm" id="ts-share" style="flex:0 0 auto;">Share link</button></div></div>'+
+      '<div class="day-tip" style="font-style:normal;">No trip yet. Take the holiday poll in the Trip tab and lock in a destination — dates, country, currency and budget show up here once it’s your trip.</div>'+
+      '<button class="btn btn-ghost btn-wide" data-action="limits" style="margin-top:14px;">Your monthly limits</button>',
+      function(el){ el.querySelector("#ts-share").addEventListener("click", shareInvite); }
+    );
+    return;
+  }
   var st = S.settings, bud = st.budget || {};
-  var budRows = CATEGORIES.map(function(c){
+  var budRows = CATEGORIES.filter(function(c){ return !c.home || Number(bud[c.id]) > 0; }).map(function(c){
     return '<div class="split-row"><span style="flex:1;font-size:13.5px;">'+c.icon+' '+esc(c.label)+'</span>'+
       '<div class="amount-field" style="width:130px;"><span class="rupee">₹</span>'+
       '<input type="number" inputmode="numeric" class="split-input" data-role="bud" data-id="'+c.id+'" style="width:100%;padding-left:24px;" value="'+(Number(bud[c.id]) || "")+'" placeholder="0"></div></div>';
@@ -1390,23 +1500,23 @@ function openTripSettingsSheet(){
       '<div class="field" style="flex:1;"><label>Trip ends</label><input type="date" id="ts-end" value="'+esc(st.endDate)+'"></div>'+
     '</div>'+
     '<div class="split-hint" id="ts-len" style="margin:-6px 0 14px;"></div>'+
-    '<div class="field"><label>Airport exchange rate</label>'+
-      '<div class="fx-line">₹1 = <input type="number" inputmode="decimal" step="0.01" id="ts-rate" class="split-input" style="width:90px;" value="'+(st.airportRate || "")+'" placeholder="e.g. 3.40"> LKR</div>'+
-      '<div class="split-hint" id="ts-market">Checking today\'s market rate…</div></div>'+
+    '<div style="display:flex;gap:10px;">'+
+      '<div class="field" style="flex:1;min-width:0;"><label>Country</label><input type="text" id="ts-country" maxlength="40" list="ts-countries" value="'+esc(tripCountry())+'" placeholder="e.g. UAE">'+
+        '<datalist id="ts-countries">'+(typeof COUNTRY_NAMES !== "undefined" ? COUNTRY_NAMES : []).map(function(n){ return '<option value="'+esc(n)+'">'; }).join("")+'</datalist></div>'+
+      '<div class="field" style="flex:1;min-width:0;"><label>Currency there</label><select id="ts-cur">'+
+        (typeof CURRENCY_INFO !== "undefined" ? Object.keys(CURRENCY_INFO) : ["INR","LKR"]).map(function(c){ return '<option value="'+c+'"'+(c===tripCur()?" selected":"")+'>'+c+' · '+esc(curInfo(c).name)+'</option>'; }).join("")+
+      '</select></div>'+
+    '</div>'+
+    '<div class="split-hint" id="ts-cur-note" style="margin:-6px 0 14px;"></div>'+
+    '<div id="ts-fx-wrap"></div>'+
     '<div class="field"><label>Budget (whole group, in ₹)</label>'+budRows+
       '<div class="split-hint" id="ts-budtotal"></div></div>'+
     '<div class="sheet-actions"><button class="btn btn-brand" id="ts-save">Save</button></div>',
     function(el){
+      guardSheet(el, "Close Trip settings without saving?");
       var startIn = el.querySelector("#ts-start"), endIn = el.querySelector("#ts-end");
 
-      el.querySelector("#ts-share").addEventListener("click", function(){
-        var link = appLink(), text = "Join our trip on Wicket Keepers — open the link, sign in with Google and tap Ask to join.";
-        if(navigator.share){
-          navigator.share({ title:"Wicket Keepers", text:text, url:link }).catch(function(){});
-        } else if(navigator.clipboard){
-          navigator.clipboard.writeText(text+"\n"+link).then(function(){ toast("Link copied"); }, function(){ toast(link); });
-        } else toast(link);
-      });
+      el.querySelector("#ts-share").addEventListener("click", shareInvite);
 
       function lenHint(){
         var a = ymdToDate(startIn.value), b = ymdToDate(endIn.value);
@@ -1444,30 +1554,58 @@ function openTripSettingsSheet(){
       lenHint();
       budTotal();
 
-      fetchLkrPerInr(todayYmd()).then(function(r){
-        var m = el.querySelector("#ts-market");
-        if(!m) return;
-        m.innerHTML = "Today's market rate: ₹1 = "+r.rate+" LKR. Airport counters usually give a little less. "+
-          '<a href="#" id="ts-use-market">Use this</a>';
-        el.querySelector("#ts-use-market").addEventListener("click", function(e){
-          e.preventDefault();
-          el.querySelector("#ts-rate").value = r.rate;
+      // Country → currency: typing "UAE" switches the currency to AED (it can
+      // still be changed by hand), and the airport-rate box follows it.
+      var countryIn = el.querySelector("#ts-country"), curSel = el.querySelector("#ts-cur");
+      var rateEl = null, fxSeq = 0;
+      function drawFx(){
+        var cur = curSel.value, wrap = el.querySelector("#ts-fx-wrap"), seq = ++fxSeq;
+        if(!isForeign(cur)){ wrap.innerHTML = ""; rateEl = null; return; }
+        wrap.innerHTML = '<div class="field"><label>Airport exchange rate ('+esc(cur)+')</label>'+
+          '<div class="fx-line">'+rateInputHtml("ts-rate", cur, 90)+'</div>'+
+          '<div class="split-hint" id="ts-market">Checking today\'s market rate…</div></div>';
+        rateEl = el.querySelector("#ts-rate");
+        if(cur === tripCur()) rateEl.value = rateToInput(st.airportRate, cur);
+        fetchRate(cur, todayYmd()).then(function(r){
+          var m = el.querySelector("#ts-market");
+          if(!m || seq !== fxSeq) return;
+          m.innerHTML = "Today's market rate: "+esc(rateText(r.rate, cur))+". Airport counters usually give a little less. "+
+            '<a href="#" id="ts-use-market">Use this</a>';
+          el.querySelector("#ts-use-market").addEventListener("click", function(e){
+            e.preventDefault();
+            el.querySelector("#ts-rate").value = rateToInput(r.rate, cur);
+          });
+        }).catch(function(){
+          var m = el.querySelector("#ts-market");
+          if(m && seq === fxSeq) m.textContent = "Enter the rate from your airport exchange receipt.";
         });
-      }).catch(function(){
-        var m = el.querySelector("#ts-market");
-        if(m) m.textContent = "Enter the rate from your airport exchange receipt (LKR you got for ₹1).";
+      }
+      function curNote(){
+        var cur = curSel.value, n = el.querySelector("#ts-cur-note");
+        n.textContent = !isForeign(cur) ? "Bills will be in ₹ only."
+          : ("New bills can be entered in ₹ or " + cur + "." + (cur !== tripCur() ? " Bills already added keep their own currency." : ""));
+      }
+      countryIn.addEventListener("input", function(){
+        var c = typeof currencyForCountry === "function" ? currencyForCountry(countryIn.value) : null;
+        if(c && c !== curSel.value){ curSel.value = c; drawFx(); curNote(); }
       });
+      curSel.addEventListener("change", function(){ drawFx(); curNote(); });
+      drawFx(); curNote();
 
       el.querySelector("#ts-save").addEventListener("click", function(){
         var budget = {};
         el.querySelectorAll('[data-role="bud"]').forEach(function(i){
           budget[i.dataset.id] = Math.max(0, Math.round(Number(i.value) || 0));
         });
-        var rateVal = el.querySelector("#ts-rate").value.trim();
+        var rateVal = rateEl ? rateEl.value.trim() : "";
+        if(startIn.value !== S.settings.startDate && ymdToDate(startIn.value) &&
+           !window.confirm("Move the whole trip to start on "+fmtYmdShort(startIn.value)+"? Every day of the plan moves with it, for everyone.")) return;
         writeOp(saveTripSettings({
           startDate: startIn.value,
           endDate: endIn.value,
-          airportRate: rateVal === "" ? null : Number(rateVal),
+          country: countryIn.value,
+          currency: curSel.value,
+          airportRate: rateVal === "" ? null : inputToRate(rateVal, curSel.value),
           budget: budget
         }), "Trip settings saved", this);
       });
@@ -1476,65 +1614,18 @@ function openTripSettingsSheet(){
 }
 
 
-function viewBalances(){
-  var bal = computeBalances();
-  var mine = bal[S.me] || 0;
-  var heroAmt, heroLbl;
-  if(mine > 0.005){ heroAmt = '<span class="pos">'+inr(mine)+'</span>'; heroLbl = "you're owed overall"; }
-  else if(mine < -0.005){ heroAmt = '<span class="neg">'+inr(-mine)+'</span>'; heroLbl = "you owe overall"; }
-  else { heroAmt = '<span class="pos">₹0</span>'; heroLbl = "you're all square"; }
+var showAllPayments = false;
 
-  var rows = S.people.map(function(p){
-    var v = bal[p.email] || 0;
-    var cls = v>0.005 ? "pos" : (v<-0.005 ? "neg" : "");
-    var sub = v>0.005 ? "is owed" : (v<-0.005 ? "owes the group" : "all settled");
-    return '<div class="person-row">'+
-      avatarHtml(p.email)+
-      '<div class="p-name">'+esc(p.name)+(p.email===S.me?'<span class="you-tag">YOU</span>':'')+
-      '<div class="p-sub">'+sub+'</div></div>'+
-      '<div class="p-amt '+cls+'">'+(Math.abs(v)<0.005?"—":inr(Math.abs(v)))+'</div></div>';
-  }).join("");
-
-  var total = S.bills.reduce(function(s,b){ return s+b.amount; }, 0);
-
-  return '<div class="card balance-hero"><div class="amt">'+heroAmt+'</div><div class="lbl">'+heroLbl+'</div></div>'+
-    '<div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">Everyone on the trip'+
-      '<button class="btn btn-ghost btn-sm" data-action="trip-settings">+ Invite friends</button></div><div class="card">'+rows+'</div>'+
-    '<div class="muted" style="font-size:11.5px;padding:8px 2px;">'+
-      inr(total)+' logged across '+S.bills.length+' bill'+(S.bills.length===1?"":"s")+
-      ' · '+S.people.length+' people joined</div>';
+function upiPayUrl(upi, name, amount){
+  return "upi://pay?pa=" + encodeURIComponent(upi) + "&pn=" + encodeURIComponent(name || "") +
+    "&am=" + (Math.round(amount*100)/100).toFixed(2) + "&cu=INR&tn=" + encodeURIComponent("Wicket Keepers");
 }
 
-function viewBills(){
-  if(!S.bills.length){
-    return '<button class="btn btn-brand btn-wide scan-cta" data-action="scan-bill">📷 Scan a bill</button>'+
-      '<div class="empty"><span class="big">🧾</span>No bills yet<br>Scan a receipt, or tap + to type one in.</div>';
-  }
-  var sorted = S.bills.slice().sort(function(a,b){
-    return String(b.createdAt).localeCompare(String(a.createdAt));
-  });
-  var rows = sorted.map(function(b){
-    var splitTxt;
-    if(b.splitMode==="itemized"){
-      var n = (b.items||[]).length;
-      splitTxt = n+" item"+(n===1?"":"s")+" · "+b.split.length+" people"+((b.extras||[]).length ? " · tax shared by item" : "");
-    } else {
-      splitTxt = (b.split.length===S.people.length && S.people.length>0)
-        ? "split with everyone" : ("split "+b.split.length+" way"+(b.split.length===1?"":"s"));
-      if(b.splitMode && b.splitMode!=="equal") splitTxt += " · " + (b.splitMode==="exact"?"custom":"uneven");
-    }
-    return '<div class="bill-row" data-action="open-bill" data-id="'+esc(b.id)+'">'+
-      '<div class="bill-icon">'+(b.splitMode==="itemized"?"🧾":catIcon(b.category))+'</div>'+
-      '<div class="bill-mid"><div class="bill-desc">'+esc(b.desc)+'</div>'+
-      '<div class="bill-sub">'+(b.billDate ? esc(fmtYmdShort(b.billDate))+' · ' : '')+esc(pName(b.paidBy))+' paid · '+splitTxt+'</div></div>'+
-      '<div class="bill-amt">'+(b.currency==="LKR" && b.origAmount
-        ? fmtLkr(b.origAmount)+'<div class="bill-sub" style="text-align:right;">'+inr(b.amount)+'</div>'
-        : inr(b.amount))+'</div></div>';
-  }).join("");
-  var total = S.bills.reduce(function(s,b){ return s+b.amount; }, 0);
-  return '<button class="btn btn-brand btn-wide scan-cta" data-action="scan-bill">📷 Scan a bill</button>'+
-    '<div class="section-label">All bills · '+inr(total)+' total</div><div class="card">'+rows+'</div>'+
-         '<div class="muted" style="font-size:11.5px;padding:4px 2px;">Tap a bill to edit or delete it.</div>';
+function fmtWhen(iso){
+  if(!iso) return "";
+  var d = new Date(iso); if(isNaN(d)) return "";
+  var h = d.getHours(), ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12;
+  return fmtDayMonth(d) + ", " + h + ":" + pad2(d.getMinutes()) + ap;
 }
 
 function viewSettle(){
@@ -1545,16 +1636,22 @@ function viewSettle(){
     body = '<div class="empty"><span class="big">🎉</span>All settled up<br>Nobody owes anybody right now.</div>';
   } else {
     body = '<div class="card">' + txns.map(function(t){
-      var toP = person(t.to);
-      var upiBtn = toP.upi
-        ? '<button class="btn btn-ghost btn-sm" data-action="copy-upi" data-id="'+esc(t.to)+'">Copy '+esc(toP.name)+"'s UPI</button>"
-        : '<span class="muted" style="font-size:11.5px;align-self:center;">'+esc(toP.name)+' hasn’t added a UPI ID</span>';
-      return '<div class="settle-row">'+
-        '<div class="settle-top">'+esc(pName(t.from))+' <span class="settle-arrow">→</span> '+esc(pName(t.to))+'</div>'+
+      var toP = person(t.to), mineToPay = t.from === S.me;
+      var upiBtn;
+      if(t.to === S.me){
+        upiBtn = '<button class="btn btn-ghost btn-sm" data-action="remind" data-from="'+esc(t.from)+'" data-amount="'+t.amount+'">Send reminder</button>';
+      } else if(toP.upi){
+        upiBtn = (mineToPay ? '<a class="btn btn-ghost btn-sm" href="'+esc(upiPayUrl(toP.upi, toP.name, t.amount))+'">Pay in UPI app</a>' : '')+
+          '<button class="btn btn-ghost btn-sm" data-action="copy-upi" data-id="'+esc(t.to)+'">Copy UPI</button>';
+      } else {
+        upiBtn = '<span class="muted" style="font-size:11.5px;align-self:center;">'+esc(toP.name)+' hasn’t added a UPI ID</span>';
+      }
+      return '<div class="settle-row'+(mineToPay ? ' settle-mine' : '')+'">'+
+        '<div class="settle-top">'+esc(t.from === S.me ? "You" : pName(t.from))+' <span class="settle-arrow">→</span> '+esc(t.to === S.me ? "you" : pName(t.to))+'</div>'+
         '<div class="settle-amt">'+inr(t.amount)+'</div>'+
         '<div class="settle-actions">'+
           '<button class="btn btn-brand btn-sm" data-action="mark-paid" data-from="'+esc(t.from)+
-            '" data-to="'+esc(t.to)+'" data-amount="'+t.amount+'">Mark paid</button>'+
+            '" data-to="'+esc(t.to)+'" data-amount="'+t.amount+'">Record payment</button>'+
           upiBtn+
         '</div></div>';
     }).join("") + '</div>';
@@ -1562,20 +1659,109 @@ function viewSettle(){
 
   var hist = "";
   if(S.settlements.length){
-    var recent = S.settlements.slice().sort(function(a,b){
+    var all = S.settlements.slice().sort(function(a,b){
       return String(b.createdAt).localeCompare(String(a.createdAt));
-    }).slice(0,12);
-    hist = '<div class="section-label">Payments recorded</div><div class="card">' +
-      recent.map(function(s){
+    });
+    var shown = showAllPayments ? all : all.slice(0,8);
+    hist = '<div class="section-label">Payments recorded · '+all.length+'</div><div class="card">' +
+      shown.map(function(s){
         return '<div class="hist-row"><div style="flex:1;min-width:0;">'+
           esc(pName(s.from))+' → '+esc(pName(s.to))+' · <strong>'+inr(s.amount)+'</strong>'+
+          '<div class="p-sub">'+esc([fmtWhen(s.createdAt), s.markedBy ? 'recorded by '+(s.markedBy === S.me ? "you" : pName(s.markedBy)) : ''].filter(Boolean).join(" · "))+'</div>'+
           '</div><button class="btn btn-line btn-sm" data-action="undo-settle" data-id="'+esc(s.id)+'">Undo</button></div>';
-      }).join("") + '</div>';
+      }).join("") +
+      (all.length > shown.length ? '<button class="btn btn-ghost btn-sm" data-action="all-payments" style="margin-top:8px;">Show all '+all.length+'</button>' : '') +
+      '</div>';
   }
 
-  return '<div class="section-label">Suggested settlements</div>'+body+
-    '<div class="muted" style="font-size:11.5px;padding:8px 2px;">These are the fewest payments that clear everyone. Paid in person? Tap “Mark paid” and everyone’s app updates.</div>'+
+  return '<div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">Suggested settlements'+
+      '<button class="btn btn-ghost btn-sm" data-action="mark-paid">+ Other payment</button></div>'+body+
+    '<div class="muted" style="font-size:11.5px;padding:8px 2px;">The fewest payments that clear everyone. Paid someone — in full, part, or cash? Tap “Record payment” and everyone’s app updates.</div>'+
     hist;
+}
+
+function openBreakdownSheet(email){
+  var p = person(email), r = computeBreakdown(email), bal = (r.paid - r.share + r.sent - r.received) / 100;
+  var you = email === S.me;
+  function line(lbl, paise, sign){ return '<div class="bd-line"><span>'+lbl+'</span><span>'+(sign||"")+esc(inr(paise/100))+'</span></div>'; }
+  var bills = r.bills.slice().sort(function(a,b){ return String(b.b.billDate||b.b.createdAt).localeCompare(String(a.b.billDate||a.b.createdAt)); });
+  var rows = bills.map(function(x){
+    return '<div class="bill-row" data-action="open-bill" data-id="'+esc(x.b.id)+'">'+
+      '<div class="bill-icon">'+(x.b.splitMode==="itemized"?"🧾":catIcon(x.b.category))+'</div>'+
+      '<div class="bill-mid"><div class="bill-desc">'+esc(x.b.desc)+'</div>'+
+      '<div class="bill-sub">'+(x.b.billDate ? esc(fmtYmdShort(x.b.billDate))+' · ' : '')+
+        (x.paid ? (you?'you':esc(p.name))+' paid '+esc(inr(x.paid/100)) : esc(pName(x.b.paidBy))+' paid')+'</div></div>'+
+      '<div class="bill-amt">'+(x.share ? esc(inr(x.share/100)) : '<span class="muted" style="font-weight:500;">—</span>')+
+        '<div class="bill-sub" style="text-align:right;">'+(x.share ? (you?'your':'their')+' share' : 'not in it')+'</div></div></div>';
+  }).join("");
+  openSheetHtml(
+    '<h3>'+esc(you ? "Your balance" : p.name+"’s balance")+'</h3>'+
+    '<div class="breakdown" style="margin-bottom:14px;">'+
+      line("Paid for the group", r.paid)+
+      line((you?"Your":"Their")+" share of bills", r.share, "− ")+
+      (r.sent ? line("Payments sent", r.sent, "+ ") : "")+
+      (r.received ? line("Payments received", r.received, "− ") : "")+
+      '<div class="bd-line bd-total"><span>'+(bal > 0.005 ? (you?"You’re owed":"Is owed") : bal < -0.005 ? (you?"You owe":"Owes") : "All square")+'</span>'+
+        '<span class="'+(bal>0.005?"pos":bal<-0.005?"neg":"")+'">'+esc(inr(Math.abs(bal)))+'</span></div>'+
+    '</div>'+
+    (rows ? '<div class="section-label" style="margin-top:0;">Bills '+(you?"you’re":"they’re")+' part of · '+bills.length+'</div><div class="card">'+rows+'</div>'
+          : '<div class="empty">No bills yet</div>'),
+    null
+  );
+}
+
+/** Record a payment: who paid whom and how much (part payments and cash
+    are fine). Warns if the same payment was just recorded by someone else. */
+function openPaymentSheet(from, to, suggested){
+  if(S.people.length < 2){ toast("Need at least two people in the group", true); return; }
+  var pFrom = from || S.me, pTo = to || (S.people.filter(function(p){ return p.email !== pFrom; })[0] || {}).email;
+  function chips(role, sel){
+    return S.people.map(function(p){
+      return '<div class="chip'+(p.email===sel?" on":"")+'" data-role="'+role+'" data-id="'+esc(p.email)+'">'+esc(p.email===S.me?"You":p.name)+'</div>';
+    }).join("");
+  }
+  openSheetHtml(
+    '<h3>Record a payment</h3>'+
+    '<div class="field"><label>Who paid</label><div class="chip-grid" id="pm-from">'+chips("pm-from", pFrom)+'</div></div>'+
+    '<div class="field"><label>Paid to</label><div class="chip-grid" id="pm-to">'+chips("pm-to", pTo)+'</div></div>'+
+    '<div class="field"><label>Amount in ₹</label><div class="amount-field"><span class="rupee">₹</span>'+
+      '<input type="number" inputmode="decimal" id="pm-amt" placeholder="0" value="'+(suggested ? esc(suggested) : "")+'"></div>'+
+      '<div class="split-hint" id="pm-hint"></div></div>'+
+    '<div class="day-tip" id="pm-dup" style="display:none;font-style:normal;"></div>'+
+    '<div class="sheet-actions"><button class="btn btn-brand" id="pm-save">Record payment</button></div>',
+    function(el){
+      function owed(){
+        var t = computeSettlements(computeBalances()).filter(function(x){ return x.from === pFrom && x.to === pTo; })[0];
+        return t ? t.amount : 0;
+      }
+      function refresh(){
+        el.querySelectorAll('[data-role="pm-from"]').forEach(function(c){ c.classList.toggle("on", c.dataset.id === pFrom); });
+        el.querySelectorAll('[data-role="pm-to"]').forEach(function(c){ c.classList.toggle("on", c.dataset.id === pTo); });
+        var o = owed(), a = parseFloat(el.querySelector("#pm-amt").value) || 0;
+        el.querySelector("#pm-hint").textContent = pFrom === pTo ? "Pick two different people"
+          : (o > 0 ? "Suggested: "+inr(o)+(a > 0 && Math.abs(a-o) > 0.005 ? (a < o ? " · part payment, "+inr(o-a)+" still left" : " · more than suggested") : "")
+                   : "Nothing suggested between these two right now");
+        var recent = S.settlements.filter(function(s){
+          return s.from === pFrom && s.to === pTo && Math.abs(s.amount - a) < 0.01 &&
+                 (!s.createdAt || (Date.now() - new Date(s.createdAt).getTime()) < 6*3600*1000);   // no time yet = just recorded
+        })[0];
+        var dup = el.querySelector("#pm-dup");
+        if(recent && a > 0){
+          dup.style.display = "block";
+          dup.textContent = "Heads up: "+inr(a)+" from "+pName(pFrom)+" to "+pName(pTo)+" was already recorded "+(fmtWhen(recent.createdAt) || "just now")+
+            (recent.markedBy ? " by "+(recent.markedBy === S.me ? "you" : pName(recent.markedBy)) : "")+". Only record it again if it was a second payment.";
+        } else dup.style.display = "none";
+      }
+      el.querySelectorAll('[data-role="pm-from"]').forEach(function(c){ c.addEventListener("click", function(){ pFrom = c.dataset.id; var o = owed(); if(o) el.querySelector("#pm-amt").value = o; refresh(); }); });
+      el.querySelectorAll('[data-role="pm-to"]').forEach(function(c){ c.addEventListener("click", function(){ pTo = c.dataset.id; var o = owed(); if(o) el.querySelector("#pm-amt").value = o; refresh(); }); });
+      el.querySelector("#pm-amt").addEventListener("input", refresh);
+      refresh();
+      el.querySelector("#pm-save").addEventListener("click", function(){
+        var a = parseFloat(el.querySelector("#pm-amt").value);
+        writeOp(addSettlement(pFrom, pTo, a), pName(pFrom)+" → "+pName(pTo)+" "+inr(a)+" recorded", this);
+      });
+    }
+  );
 }
 
 /* ====================== Sheets ====================== */
@@ -1595,11 +1781,26 @@ function closeSheet(){
 }
 scrim.addEventListener("click", dismissSheet);
 
-/** Closes the sheet the same way tapping outside does (runs its onDismiss). */
+/** Closes the sheet the same way tapping outside does (runs its onDismiss).
+    A sheet with unsaved typing asks first, so a stray tap above the sheet or
+    a swipe can't throw away a half-entered bill. */
 function dismissSheet(){
+  var g = openSheetEl && openSheetEl._guard;
+  if(g && g.dirty && !window.confirm(g.msg)){
+    if(openSheetEl) openSheetEl.style.transform = "";
+    return;
+  }
   var cb = sheetOnDismiss;
   closeSheet();
   if(cb) cb();
+}
+
+/** Marks a sheet as holding unsaved work once the person types or taps a
+    choice in it; closing it then asks "discard?". Saving closes it without asking. */
+function guardSheet(el, msg, startDirty){
+  var g = el._guard = { dirty: !!startDirty, msg: msg || "Close without saving? Your changes will be lost." };
+  el.addEventListener("input", function(){ g.dirty = true; });
+  el.addEventListener("click", function(e){ if(e.target.closest(".chip, [data-role]")) g.dirty = true; });
 }
 
 function openSheetHtml(html, onMount, onDismiss){
@@ -1789,6 +1990,16 @@ function loadTesseract(){
   return tesseractLoadPromise;
 }
 
+/** Does the receipt look like it's in the trip's own currency? */
+var CUR_HINTS = { LKR:/\bLKR\b|රු/i, THB:/\bTHB\b|฿|บาท/i, IDR:/\bIDR\b|\bRp\.?\s?\d/i, VND:/\bVND\b|₫|\bđ\b/i, AED:/\bAED\b|\bDhs?\b/i,
+  SGD:/\bSGD\b|S\$/i, MYR:/\bMYR\b|\bRM\s?\d/i, USD:/\bUSD\b|US\$/i, NPR:/\bNPR\b|\bNRs\b/i, BTN:/\bBTN\b|\bNu\.?\s?\d/i,
+  MUR:/\bMUR\b/i, JPY:/\bJPY\b|¥|円/i, GEL:/\bGEL\b|₾/i, KZT:/\bKZT\b|₸/i, PHP:/\bPHP\b|₱/i, SCR:/\bSCR\b/i, TRY:/\bTRY\b|₺|\bTL\b/i,
+  HKD:/\bHKD\b|HK\$/i, AZN:/\bAZN\b|₼/i, EUR:/\bEUR\b|€/i };
+function foreignOnReceipt(text){
+  var c = tripCur();
+  return !!(isForeign(c) && CUR_HINTS[c] && CUR_HINTS[c].test(String(text||"")));
+}
+
 /* ---- Reading receipt text ----
    Every priced line becomes one of:
      item     — something someone ate/bought
@@ -1874,6 +2085,8 @@ function classifyReceiptLine(desc, negative){
       lines are dropped.
     - Stops at the grand total (cash, change etc. are ignored). */
 function parseReceiptLines(rawText){
+  // Rupiah / dong receipts write 150.000 for 150,000.
+  if(isForeign(tripCur()) && curInfo(tripCur()).ref > 50) rawText = String(rawText||"").replace(/\b(\d{1,3})((?:\.\d{3})+)(?![\d,])/g, function(m, a, b){ return a + b.replace(/\./g, ","); });
   var raw = String(rawText||"").split(/\r?\n/).map(function(l){ return l.replace(/\s+$/,""); }).filter(function(l){ return l.trim().length > 1; });
   var out = [], receiptTotal = null, receiptSubtotal = null, expectedItems = null;
 
@@ -2135,7 +2348,7 @@ function scanReceiptImage(file, btn){
     var text = result && result.data && result.data.text || "";
     var lines = parseReceiptLines(text);
     lines.title = guessReceiptTitle(text);
-    lines.lkr = /\bLKR\b|රු/i.test(text);
+    lines.foreign = foreignOnReceipt(text);
     lines.photoUrl = prepared.photoUrl;
     return lines;
   }).catch(function(err){
@@ -2284,12 +2497,33 @@ function newDraftExtra(desc, kind, mode, value, pct){
            mode: mode === "percent" ? "percent" : "amount", value: value || "", pct: pct != null ? pct : null };
 }
 var draftDesc = "";
+var draftTrip = null;         // null = leave an existing bill where it is
 var draftAmountText = null;   // typed amount kept across a receipt scan
 var draftCurrency = "INR", draftBillDate = "", draftFx = { rate:null, source:"day", date:null };
 var fxToken = 0;
 
-/** During the trip dates new bills start in LKR; before/after, in ₹. */
-function defaultCurrency(){ return isDuringTrip() ? "LKR" : "INR"; }
+/** Guesses a category from what the bill was for, so the budget breakdown
+    stays meaningful without anyone having to tap a category every time.
+    Order matters: "Dinner at the hotel" is food, "Tuk-tuk to the temple" is transport. */
+var CAT_GUESS = [
+  ["groceries", /\b(grocer|supermarket|bigbasket|blinkit|zepto|instamart|dmart|vegetables?|veggies|milk|eggs)/i],
+  ["bills", /\b(rent\b|electric|water bill|gas bill|wi-?fi|internet|broadband|recharge|maintenance|maid|netflix|spotify|subscription)/i],
+  ["health", /\b(medicine|pharmacy|doctor|clinic|hospital|gym\b|dentist)/i],
+  ["fun", /\b(movie|cinema|pvr|inox|concert|bowling|game|turf|cricket|party|pub\b|club\b)/i],
+  ["flights", /\b(flight|airline|indigo|air ?india|srilankan|vistara|akasa|baggage)/i],
+  ["food", /\b(dinner|lunch|breakfast|brunch|food|cafe|caf\u00e9|coffee|restaurant|kottu|hopper|rice|curry|drink|beer|arrack|bar\b|snack|tea\b|juice|meal|dessert|ice ?cream|water|grocer|bakery|pizza|burger|seafood|fruit)/i],
+  ["transport", /\b(tuk|taxi|uber|pickme|cab\b|car\b|fuel|petrol|diesel|train|bus\b|toll|parking|driver|rental|ferry|drive|transfer|scooter|bike)/i],
+  ["stay", /\b(hotel|hostel|stay|airbnb|villa|room|guest ?house|resort|lodge|homestay|bungalow|check-?in)/i],
+  ["activity", /\b(ticket|entry|entrance|safari|tour|temple|museum|hike|whale|surf|snorkel|div(e|ing)|boat|park|show|spa|massage|fort|garden|rock|falls|guide|lesson)/i],
+  ["shopping", /\b(shop|souvenir|gift|clothes|market|tea pack|spices|sarong|mall)/i]
+];
+function guessCategory(desc){
+  for(var i=0;i<CAT_GUESS.length;i++) if(CAT_GUESS[i][1].test(String(desc||""))) return CAT_GUESS[i][0];
+  return null;
+}
+
+/** During the trip dates new bills start in the trip's currency; before/after, in ₹. */
+function defaultCurrency(){ return (isDuringTrip() && isForeign(tripCur())) ? tripCur() : "INR"; }
 
 function newDraftItem(desc, amount){
   draftItemSeq++;
@@ -2297,10 +2531,11 @@ function newDraftItem(desc, amount){
 }
 
 function openBillSheet(existing, resumeDraft, autoScan){
-  if(!S.people.length){ toast("Join the trip first", true); return; }
+  if(!S.people.length){ toast("Join the group first", true); return; }
   fxToken++;   // any rate lookup still running for a previous sheet is now void
   if(!resumeDraft){
     draftAmountText = null;
+    draftTrip = existing ? null : (hasTrip() && isDuringTrip() ? S.settings.tripId : EVERYDAY);
     draftSplit = existing ? existing.split.slice() : S.people.map(function(p){ return p.email; });
     draftPaidBy = existing ? existing.paidBy : S.me;
     draftCat = existing ? existing.category : "other";
@@ -2314,19 +2549,24 @@ function openBillSheet(existing, resumeDraft, autoScan){
             : { rate:null, source: (lsGet("pw_last_fxsrc") === "airport" ? "airport" : "day"), date:null };
     draftItems = (existing && existing.items) ? existing.items.map(function(it){
       draftItemSeq++;
-      var shown = (draftCurrency === "LKR" && Number(it.origAmount) > 0) ? Number(it.origAmount) : it.amount;
+      var shown = (isForeign(draftCurrency) && Number(it.origAmount) > 0) ? Number(it.origAmount) : it.amount;
       return { localId:"it"+draftItemSeq, desc:it.desc, amount:shown, people:(it.people||[]).slice(), mode:it.mode||"equal", percents:Object.assign({},it.percents||{}) };
     }) : [];
     draftExtraSeq = 0;
     draftExtras = (existing && existing.extras) ? existing.extras.map(function(x){
-      var shown = (draftCurrency === "LKR" && Number(x.origAmount) > 0) ? Number(x.origAmount) : x.amount;
+      var shown = (isForeign(draftCurrency) && Number(x.origAmount) > 0) ? Number(x.origAmount) : x.amount;
       return newDraftExtra(x.desc, x.kind, "amount", shown, x.pct);
     }) : [];
     draftReceiptTotal = null;
   }
   /** Formats an amount in the bill's own currency (what's being typed). */
   function cm(v){ return money(v, draftCurrency); }
-  var curChips = [["INR","₹ Indian"],["LKR","Rs Sri Lankan"]].map(function(c){
+  // The bill's foreign currency: the trip's, or whatever an older bill was entered in.
+  var foreignCur = (existing && isForeign(existing.currency)) ? existing.currency : (isForeign(draftCurrency) ? draftCurrency : tripCur());
+  if(isForeign(draftCurrency) && draftCurrency !== foreignCur) draftCurrency = foreignCur;
+  var curOpts = [["INR","₹ Indian"]];
+  if(isForeign(foreignCur)) curOpts.push([foreignCur, curInfo(foreignCur).sym + " " + curInfo(foreignCur).name.replace(/ (rupee|dollar|baht|rupiah|dong|dirham|ringgit|ngultrum|yen|lari|tenge|peso|lira|manat)$/i, "")]);
+  var curChips = curOpts.map(function(c){
     return '<div class="chip'+(draftCurrency===c[0]?" on":"")+'" data-role="cur" data-id="'+c[0]+'">'+c[1]+'</div>';
   }).join("");
 
@@ -2336,6 +2576,12 @@ function openBillSheet(existing, resumeDraft, autoScan){
   var catChips = CATEGORIES.map(function(c){
     return '<div class="chip'+(draftCat===c.id?" on":"")+'" data-role="cat" data-id="'+c.id+'">'+c.icon+' '+c.label+'</div>';
   }).join("");
+  // Everyday or part of the trip (the trip's budget only counts its own bills).
+  var tripNow = draftTrip != null ? draftTrip : (existing ? billTrip(existing) : EVERYDAY);
+  var tripIsOld = !!existing && !isEveryday(existing) && billTrip(existing) !== S.settings.tripId;
+  var tripChips = (hasTrip() || tripIsOld) ? [[EVERYDAY,"🏠 Everyday"]].concat(hasTrip() ? [[S.settings.tripId,"✈️ "+esc(tripTitle())]] : [], tripIsOld ? [[billTrip(existing),"Earlier trip"]] : []).map(function(c){
+    return '<div class="chip'+((tripNow || EVERYDAY)===c[0]?" on":"")+'" data-role="btrip" data-id="'+esc(c[0])+'">'+c[1]+'</div>';
+  }).join("") : "";
   var modeChips = [["equal","Equal"],["exact","Exact amounts"],["shares","Shares"],["itemized","By item"]].map(function(m){
     return '<div class="chip'+(draftMode===m[0]?" on":"")+'" data-role="mode" data-id="'+m[0]+'">'+m[1]+'</div>';
   }).join("");
@@ -2415,8 +2661,13 @@ function openBillSheet(existing, resumeDraft, autoScan){
       return '<div class="empty" style="padding:20px 10px;"><span class="big">🧾</span>No items yet<br>Scan a receipt or add items by hand.</div>';
     }
     return draftItems.map(function(it){
-      var peopleChips = S.people.map(function(p){
-        var on = it.people.indexOf(p.email)>=0;
+      // "Everyone" is on by default; tapping one name narrows the item to just
+      // that person (one tap for "Meera had the kottu" instead of five).
+      var isAll = S.people.length > 1 && it.people.length === S.people.length;
+      var peopleChips = (S.people.length > 1
+        ? '<div class="chip'+(isAll?" on":"")+'" style="padding:6px 10px;font-size:12px;" data-role="item-all" data-item="'+it.localId+'">Everyone</div>' : '') +
+        S.people.map(function(p){
+        var on = !isAll && it.people.indexOf(p.email)>=0;
         return '<div class="chip'+(on?" on":"")+'" style="padding:6px 10px;font-size:12px;" data-role="item-person" data-item="'+it.localId+'" data-id="'+esc(p.email)+'">'+esc(p.name)+'</div>';
       }).join("");
       var modeToggle = '<button class="btn btn-ghost btn-sm" data-role="item-mode-toggle" data-item="'+it.localId+'" style="padding:5px 9px;font-size:11px;">'+(it.mode==="percent"?"% split":"Equal split")+'</button>';
@@ -2451,23 +2702,24 @@ function openBillSheet(existing, resumeDraft, autoScan){
     (readOnly ? '' : '<button class="btn btn-brand btn-wide scan-cta" id="b-scan-top">📷 Scan bill — fills in items &amp; prices</button>')+
     (readOnly ? '<div class="day-tip" style="margin:-4px 0 12px;font-style:normal;">'+(existing.addedBy ? 'Added by '+esc(pName(existing.addedBy))+' — only they can change or delete it.' : 'This bill can\'t be edited.')+'</div>' : '')+
     '<div class="field"><label>What was it for</label>'+
-      '<input type="text" id="b-desc" maxlength="80" placeholder="e.g. Dinner in Ella" value="'+esc(resumeDraft ? draftDesc : (existing ? existing.desc : ""))+'"></div>'+
+      '<input type="text" id="b-desc" maxlength="80" placeholder="e.g. Dinner, petrol, groceries" value="'+esc(resumeDraft ? draftDesc : (existing ? existing.desc : ""))+'"></div>'+
     '<div style="display:flex;gap:10px;">'+
       '<div class="field" style="flex:0 0 42%;"><label>Date</label><input type="date" id="b-date" value="'+esc(draftBillDate)+'" max="'+esc(dateToYmd(addDays(new Date(),1)))+'"></div>'+
       '<div class="field" style="flex:1;"><label>Paid in</label><div class="chip-grid">'+curChips+'</div></div>'+
     '</div>'+
-    '<div class="fx-box" id="b-fx" style="display:'+(draftCurrency==="LKR"?"block":"none")+';">'+
+    '<div class="fx-box" id="b-fx" style="display:'+(isForeign(draftCurrency)?"block":"none")+';">'+
       '<div class="chip-grid" style="margin-bottom:8px;">'+
         '<div class="chip" data-role="fxsrc" data-id="day">📈 That day\'s rate</div>'+
         '<div class="chip" data-role="fxsrc" data-id="airport">🛫 Airport rate</div>'+
       '</div>'+
-      '<div class="fx-line">₹1 = <input type="number" inputmode="decimal" step="0.01" id="b-rate" class="split-input" style="width:84px;" placeholder="3.45"> LKR</div>'+
+      '<div class="fx-line">'+(isForeign(foreignCur) ? rateInputHtml("b-rate", foreignCur, 84) : '<input type="hidden" id="b-rate">')+'</div>'+
       '<div class="split-hint" id="b-fx-note"></div>'+
     '</div>'+
     '<div class="field" id="b-amount-field" style="display:'+(draftMode==="itemized"?"none":"block")+';"><label>Amount</label><div class="amount-field"><span class="rupee cur-sym">'+curSymbol(draftCurrency)+'</span>'+
-      '<input type="number" inputmode="decimal" id="b-amount" placeholder="0" value="'+esc(resumeDraft && draftAmountText != null ? draftAmountText : (existing ? (existing.currency==="LKR" && existing.origAmount ? existing.origAmount : existing.amount) : ""))+'"></div><div class="split-hint" id="b-conv"></div></div>'+
+      '<input type="number" inputmode="decimal" id="b-amount" placeholder="0" value="'+esc(resumeDraft && draftAmountText != null ? draftAmountText : (existing ? (isForeign(existing.currency) && existing.origAmount ? existing.origAmount : existing.amount) : ""))+'"></div><div class="split-hint" id="b-conv"></div></div>'+
     '<div class="field"><label>Category</label><div class="chip-grid">'+catChips+'</div></div>'+
     '<div class="field"><label>Who paid</label><div class="chip-grid">'+payChips+'</div></div>'+
+    (tripChips ? '<div class="field"><label>Part of</label><div class="chip-grid">'+tripChips+'</div></div>' : '')+
     '<div class="field"><label>Split</label><div class="chip-grid" style="margin-bottom:10px;">'+modeChips+'</div>'+
       '<div id="b-split-wrap">'+(draftMode==="itemized" ? "" : renderSplitSection())+'</div>'+
       '<div id="b-items-wrap" style="display:'+(draftMode==="itemized"?"block":"none")+';">'+
@@ -2486,24 +2738,26 @@ function openBillSheet(existing, resumeDraft, autoScan){
           '<button class="btn btn-brand" id="b-save">'+(existing?"Save changes":"Save bill")+'</button>'+
         '</div>'),
     function(el){
+      if(!readOnly) guardSheet(el, existing ? "Discard your changes to this bill?" : "Discard this bill? What you've typed will be lost.", !!resumeDraft);
       function amt(){ return parseFloat(el.querySelector("#b-amount").value) || 0; }
 
       /* ---- currency / exchange rate ---- */
-      var fxStatus = validRate(draftFx.rate) ? "ok" : "none";
+      var fxStatus = validRate(draftFx.rate, foreignCur) ? "ok" : "none";
+      var useAirport = foreignCur === tripCur() && validRate(S.settings.airportRate, foreignCur);
 
       function updateConv(){
         var total = draftMode === "itemized" ? grandTotal() : amt();
         // ₹ shown = sum of each line converted, exactly as it will be saved.
         var inrTotal = null;
-        if(draftCurrency === "LKR" && validRate(draftFx.rate)){
+        if(isForeign(draftCurrency) && validRate(draftFx.rate, draftCurrency)){
           if(draftMode === "itemized"){
             inrTotal = draftItems.reduce(function(s,it){ return round2(s + (Number(it.amount) > 0 ? lkrToInr(it.amount, draftFx.rate) : 0)); }, 0);
             resolvedExtras().forEach(function(x){ inrTotal = round2(inrTotal + (x.kind==="discount" ? -1 : 1) * lkrToInr(x.amount, draftFx.rate)); });
           } else inrTotal = lkrToInr(total, draftFx.rate);
         }
         var txt = "";
-        if(draftCurrency === "LKR"){
-          txt = inrTotal != null ? ("= " + inr(inrTotal) + " at ₹1 = " + draftFx.rate + " LKR") : "Waiting for the exchange rate…";
+        if(isForeign(draftCurrency)){
+          txt = inrTotal != null ? ("= " + inr(inrTotal) + " at " + rateText(draftFx.rate, draftCurrency)) : "Waiting for the exchange rate…";
         }
         var c = el.querySelector("#b-conv"); if(c) c.textContent = txt;
         var t = el.querySelector("#b-items-total");
@@ -2535,19 +2789,19 @@ function openBillSheet(existing, resumeDraft, autoScan){
       }
 
       function updateFxUI(){
-        el.querySelector("#b-fx").style.display = draftCurrency === "LKR" ? "block" : "none";
+        el.querySelector("#b-fx").style.display = isForeign(draftCurrency) ? "block" : "none";
         el.querySelectorAll('[data-role="cur"]').forEach(function(x){ x.classList.toggle("on", x.dataset.id === draftCurrency); });
         el.querySelectorAll('[data-role="fxsrc"]').forEach(function(x){ x.classList.toggle("on", x.dataset.id === draftFx.source); });
         el.querySelectorAll(".cur-sym").forEach(function(x){ x.textContent = curSymbol(draftCurrency); });
         var rateIn = el.querySelector("#b-rate");
-        if(document.activeElement !== rateIn) rateIn.value = validRate(draftFx.rate) ? draftFx.rate : "";
+        if(document.activeElement !== rateIn) rateIn.value = validRate(draftFx.rate, foreignCur) ? rateToInput(draftFx.rate, foreignCur) : "";
         var note = "";
         if(fxStatus === "loading") note = "Getting the rate for " + fmtYmdShort(draftBillDate) + "…";
-        else if(fxStatus === "noairport") note = "No airport rate saved yet — add it in ⚙️ Trip settings (Plan tab), or type the rate above.";
+        else if(fxStatus === "noairport") note = "No airport rate saved yet — add it in ⚙️ Settings, or type the rate above.";
         else if(fxStatus === "error") note = "Couldn't get the rate (no signal?). Type it above, or save an airport rate in Trip settings.";
         else if(fxStatus === "fellback") note = "No signal for the day's rate — using your airport rate instead.";
-        else if(draftFx.source === "day" && validRate(draftFx.rate)) note = "Market rate for " + fmtYmdShort(draftFx.date) + ".";
-        else if(draftFx.source === "airport" && validRate(draftFx.rate)) note = "Your group's airport rate.";
+        else if(draftFx.source === "day" && validRate(draftFx.rate, foreignCur)) note = "Market rate for " + fmtYmdShort(draftFx.date) + ".";
+        else if(draftFx.source === "airport" && validRate(draftFx.rate, foreignCur)) note = "Your group's airport rate.";
         else if(draftFx.source === "manual") note = "Rate typed in by hand.";
         el.querySelector("#b-fx-note").textContent = note;
         updateConv();
@@ -2555,21 +2809,21 @@ function openBillSheet(existing, resumeDraft, autoScan){
       }
 
       function resolveRate(){
-        if(draftCurrency !== "LKR"){ updateFxUI(); return; }
+        if(!isForeign(draftCurrency)){ updateFxUI(); return; }
         var token = ++fxToken;
         if(draftFx.source === "airport"){
-          if(validRate(S.settings.airportRate)){ draftFx = { rate:S.settings.airportRate, source:"airport", date:draftBillDate }; fxStatus = "ok"; }
+          if(useAirport){ draftFx = { rate:S.settings.airportRate, source:"airport", date:draftBillDate }; fxStatus = "ok"; }
           else { draftFx.rate = null; fxStatus = "noairport"; }
           updateFxUI(); return;
         }
-        if(draftFx.source === "manual"){ fxStatus = validRate(draftFx.rate) ? "ok" : "none"; updateFxUI(); return; }
+        if(draftFx.source === "manual"){ fxStatus = validRate(draftFx.rate, foreignCur) ? "ok" : "none"; updateFxUI(); return; }
         fxStatus = "loading"; updateFxUI();
-        fetchLkrPerInr(draftBillDate).then(function(r){
+        fetchRate(foreignCur, draftBillDate).then(function(r){
           if(token !== fxToken || openSheetEl !== el) return;
           draftFx = { rate:r.rate, source:"day", date:r.date }; fxStatus = "ok"; updateFxUI();
         }).catch(function(){
           if(token !== fxToken || openSheetEl !== el) return;
-          if(validRate(S.settings.airportRate)){ draftFx = { rate:S.settings.airportRate, source:"airport", date:draftBillDate }; fxStatus = "fellback"; }
+          if(useAirport){ draftFx = { rate:S.settings.airportRate, source:"airport", date:draftBillDate }; fxStatus = "fellback"; }
           else { draftFx = { rate:null, source:"day", date:null }; fxStatus = "error"; }
           updateFxUI();
         });
@@ -2581,26 +2835,26 @@ function openBillSheet(existing, resumeDraft, autoScan){
           fxToken++;
           var typed = el.querySelector("#b-amount").value;
           draftCurrency = c.dataset.id;
-          if(typed) toast("Amount "+typed+" is now in "+(draftCurrency === "LKR" ? "LKR" : "₹")+" — check it's right");
-          if(draftCurrency === "LKR" && !validRate(draftFx.rate)) resolveRate(); else updateFxUI();
+          if(typed) toast("Amount "+typed+" is now in "+(isForeign(draftCurrency) ? draftCurrency : "₹")+" — check it's right");
+          if(isForeign(draftCurrency) && !validRate(draftFx.rate, draftCurrency)) resolveRate(); else updateFxUI();
         });
       });
       el.querySelectorAll('[data-role="fxsrc"]').forEach(function(c){
         c.addEventListener("click", function(){ draftFx = { rate:null, source:c.dataset.id, date:null }; resolveRate(); });
       });
       el.querySelector("#b-rate").addEventListener("input", function(){
-        var v = parseFloat(this.value);
+        var v = inputToRate(this.value, foreignCur);
         fxToken++;   // typing a rate beats any lookup still in flight
-        draftFx = { rate: validRate(v) ? Math.round(v*10000)/10000 : null, source:"manual", date:draftBillDate };
-        fxStatus = validRate(v) ? "ok" : "none";
+        draftFx = { rate: validRate(v, foreignCur) ? v : null, source:"manual", date:draftBillDate };
+        fxStatus = validRate(v, foreignCur) ? "ok" : "none";
         el.querySelectorAll('[data-role="fxsrc"]').forEach(function(x){ x.classList.remove("on"); });
-        el.querySelector("#b-fx-note").textContent = validRate(v) ? "Rate typed in by hand." : "Enter LKR for ₹1, e.g. 3.45";
+        el.querySelector("#b-fx-note").textContent = validRate(v, foreignCur) ? "Rate typed in by hand." : ("Usually around " + rateText(curInfo(foreignCur).ref, foreignCur));
         updateConv(); hint();
       });
       el.querySelector("#b-date").addEventListener("change", function(){
         if(!ymdToDate(this.value)) return;
         draftBillDate = this.value;
-        if(draftCurrency === "LKR" && draftFx.source === "day") resolveRate();
+        if(isForeign(draftCurrency) && draftFx.source === "day") resolveRate();
       });
 
       function hint(){
@@ -2673,8 +2927,24 @@ function openBillSheet(existing, resumeDraft, autoScan){
             var it = draftItems.filter(function(x){return x.localId===c.dataset.item;})[0];
             if(!it) return;
             var idx = it.people.indexOf(c.dataset.id);
-            if(idx>=0){ if(it.people.length>1) it.people.splice(idx,1); }
+            if(S.people.length > 1 && it.people.length === S.people.length){
+              it.people = [c.dataset.id];   // from "Everyone" to just this person
+              if(!lsGet("pw_tip_items")){ lsSet("pw_tip_items","1"); toast("Tap more names if others shared it"); }
+            }
+            else if(idx>=0){
+              if(it.people.length>1) it.people.splice(idx,1);
+              else { toast("Someone has to have it — tap Everyone or another name"); return; }
+            }
             else it.people.push(c.dataset.id);
+            if(it.mode === "percent"){ Object.keys(it.percents).forEach(function(e){ if(it.people.indexOf(e) < 0) delete it.percents[e]; }); }
+            rebuildItemsSection();
+          });
+        });
+        el.querySelectorAll('[data-role="item-all"]').forEach(function(c){
+          c.addEventListener("click", function(){
+            var it = draftItems.filter(function(x){return x.localId===c.dataset.item;})[0];
+            if(!it) return;
+            it.people = S.people.map(function(p){ return p.email; });
             rebuildItemsSection();
           });
         });
@@ -2737,7 +3007,7 @@ function openBillSheet(existing, resumeDraft, autoScan){
       wireSplitSection();
       hint();
       el.querySelector("#b-amount").addEventListener("input", function(){ hint(); updateConv(); });
-      if(draftCurrency === "LKR" && !validRate(draftFx.rate)) resolveRate(); else updateFxUI();
+      if(isForeign(draftCurrency) && !validRate(draftFx.rate, draftCurrency)) resolveRate(); else updateFxUI();
 
       el.querySelectorAll('[data-role="paid"]').forEach(function(c){
         c.addEventListener("click", function(){
@@ -2747,8 +3017,25 @@ function openBillSheet(existing, resumeDraft, autoScan){
           });
         });
       });
+      el.querySelectorAll('[data-role="btrip"]').forEach(function(c){
+        c.addEventListener("click", function(){
+          draftTrip = c.dataset.id;
+          el.querySelectorAll('[data-role="btrip"]').forEach(function(x){ x.classList.toggle("on", x.dataset.id===draftTrip); });
+        });
+      });
+      // New bills: pick the category from the description until the person
+      // chooses one themselves.
+      var catPicked = !!existing || (resumeDraft && draftCat !== "other");
+      function showCat(){ el.querySelectorAll('[data-role="cat"]').forEach(function(x){ x.classList.toggle("on", x.dataset.id===draftCat); }); }
+      el.querySelector("#b-desc").addEventListener("input", function(){
+        if(catPicked) return;
+        draftCat = guessCategory(this.value) || "other";
+        showCat();
+      });
+      if(!catPicked && resumeDraft){ var g0 = guessCategory(el.querySelector("#b-desc").value); if(g0){ draftCat = g0; showCat(); } }
       el.querySelectorAll('[data-role="cat"]').forEach(function(c){
         c.addEventListener("click", function(){
+          catPicked = true;
           draftCat = c.dataset.id;
           el.querySelectorAll('[data-role="cat"]').forEach(function(x){
             x.classList.toggle("on", x.dataset.id===draftCat);
@@ -2802,7 +3089,7 @@ function openBillSheet(existing, resumeDraft, autoScan){
           draftAmountText = el.querySelector("#b-amount").value;
           var existingSnapshot = existing;
           var prevCurrency = draftCurrency;
-          if(lines.lkr) draftCurrency = "LKR";   // so the review list shows LKR
+          if(lines.foreign && isForeign(foreignCur)) draftCurrency = foreignCur;   // so the review list shows the right currency
           openReceiptReviewSheet(lines, function(res){
             draftMode = "itemized";
             // Drop blank placeholder rows so they don't block saving.
@@ -2838,16 +3125,16 @@ function openBillSheet(existing, resumeDraft, autoScan){
       el.querySelector("#b-save").addEventListener("click", function(){
         var payload = {
           desc: el.querySelector("#b-desc").value.trim(),
-          category: draftCat, paidBy: draftPaidBy,
+          category: draftCat, paidBy: draftPaidBy, trip: draftTrip,
           splitMode: draftMode,
           currency: draftCurrency, billDate: draftBillDate,
-          fx: draftCurrency === "LKR" ? Object.assign({}, draftFx) : null
+          fx: isForeign(draftCurrency) ? Object.assign({}, draftFx) : null
         };
-        if(draftCurrency === "LKR" && !validRate(draftFx.rate)){
+        if(isForeign(draftCurrency) && !validRate(draftFx.rate, draftCurrency)){
           toast(fxStatus === "loading" ? "Still getting the exchange rate — one sec" : "Set the exchange rate first", true); return;
         }
         lsSet("pw_last_cur", draftCurrency);
-        if(draftCurrency === "LKR" && draftFx.source !== "manual") lsSet("pw_last_fxsrc", draftFx.source);
+        if(isForeign(draftCurrency) && draftFx.source !== "manual") lsSet("pw_last_fxsrc", draftFx.source);
         if(draftMode==="itemized"){
           payload.items = draftItems.map(function(it){
             return { desc:it.desc, amount:it.amount, people:it.people.slice(), mode:it.mode, percents:Object.assign({},it.percents) };
@@ -2887,10 +3174,21 @@ function openBillSheet(existing, resumeDraft, autoScan){
 
 /* ---- Day / itinerary edit sheet ---- */
 
+/** Puts clock-time items in time order (so an item added at the bottom lands
+    in the right place) while "Morning" / "—" style items keep their spot. */
+function sortTimedItems(items){
+  var base = new Date(2000,0,1), slots = [], timed = [];
+  items.forEach(function(it, i){ var t = parseItemTime(base, it[0]); if(t){ slots.push(i); timed.push({ it:it, t:t.getTime(), i:i }); } });
+  timed.sort(function(a,b){ return a.t - b.t || a.i - b.i; });
+  var out = items.slice();
+  slots.forEach(function(slot, k){ out[slot] = timed[k].it; });
+  return out;
+}
+
 function openDayEditSheet(day){
   var itemsHtml = day.items.map(function(it, i){
     return '<div class="split-row" data-idx="'+i+'">'+
-      '<input type="text" class="split-input" data-role="item-time" data-idx="'+i+'" style="width:76px;" maxlength="20" value="'+esc(it[0])+'" placeholder="Time">'+
+      '<input type="text" class="split-input" data-role="item-time" data-idx="'+i+'" style="width:76px;" maxlength="20" value="'+esc(it[0])+'" placeholder="2:30 PM">'+
       '<input type="text" class="split-input" data-role="item-text" data-idx="'+i+'" style="flex:1;" maxlength="90" value="'+esc(it[1])+'" placeholder="What\'s happening">'+
       '<button class="btn btn-line btn-sm" data-role="item-del" data-idx="'+i+'" style="padding:6px 9px;">✕</button>'+
       '</div>';
@@ -2906,6 +3204,7 @@ function openDayEditSheet(day){
       '<input type="text" id="d-tip" maxlength="140" value="'+esc(day.tip||"")+'"></div>'+
     '<div class="sheet-actions"><button class="btn btn-brand" id="d-save">Save day</button></div>',
     function(el){
+      guardSheet(el, "Close without saving this day?");
       var items = day.items.map(function(it){ return it.slice(); });
 
       function renumber(){
@@ -2920,7 +3219,7 @@ function openDayEditSheet(day){
         var row = document.createElement("div");
         row.className = "split-row";
         row.innerHTML =
-          '<input type="text" class="split-input" data-role="item-time" style="width:76px;" maxlength="20" value="'+esc(time||"")+'" placeholder="Time">'+
+          '<input type="text" class="split-input" data-role="item-time" style="width:76px;" maxlength="20" value="'+esc(time||"")+'" placeholder="2:30 PM">'+
           '<input type="text" class="split-input" data-role="item-text" style="flex:1;" maxlength="90" value="'+esc(text||"")+'" placeholder="What\'s happening">'+
           '<button class="btn btn-line btn-sm" data-role="item-del" style="padding:6px 9px;">✕</button>';
         el.querySelector("#d-items").appendChild(row);
@@ -2944,7 +3243,7 @@ function openDayEditSheet(day){
           title: el.querySelector("#d-title").value.trim(),
           stay: el.querySelector("#d-stay").value.trim(),
           tip: el.querySelector("#d-tip").value.trim(),
-          items: items.filter(function(it){ return it; })
+          items: sortTimedItems(items.filter(function(it){ return it; }))
         };
         if(!payload.title){ toast("Give this day a title", true); return; }
         try{
@@ -2978,8 +3277,11 @@ document.addEventListener("click", function(e){
   else if(a==="trip-settings"){
     openTripSettingsSheet();
   }
+  else if(a==="goto-bills"){
+    setTab("bills");
+  }
   else if(a==="goto-plan"){
-    setTab("itinerary");
+    planMode = "current"; setTab("itinerary");
   }
   else if(a==="scan-bill"){
     openBillSheet(null, false, true);
@@ -2996,12 +3298,28 @@ document.addEventListener("click", function(e){
     }
   }
   else if(a==="mark-paid"){
-    writeOp(
-      addSettlement(t.dataset.from, t.dataset.to, parseFloat(t.dataset.amount)),
-      pName(t.dataset.from)+" → "+pName(t.dataset.to)+" recorded", t);
+    openPaymentSheet(t.dataset.from, t.dataset.to, t.dataset.amount ? parseFloat(t.dataset.amount) : null);
+  }
+  else if(a==="person-breakdown"){
+    openBreakdownSheet(t.dataset.id);
+  }
+  else if(a==="all-payments"){
+    showAllPayments = true; render();
   }
   else if(a==="undo-settle"){
+    if(t.dataset.armed !== "1"){
+      t.dataset.armed = "1"; t.textContent = "Remove?";
+      setTimeout(function(){ if(t.isConnected){ t.dataset.armed = ""; t.textContent = "Undo"; } }, 3000);
+      return;
+    }
     writeOp(deleteSettlement(t.dataset.id), "Payment removed", t);
+  }
+  else if(a==="remind"){
+    var me = person(S.me), amtR = parseFloat(t.dataset.amount);
+    var msg = "Hi "+pName(t.dataset.from)+", Wicket Keepers says you owe me "+inr(amtR)+" on our shared bills."+
+      (me.upi ? " My UPI: "+me.upi : "")+" "+appLink();
+    if(navigator.share){ navigator.share({ text: msg }).catch(function(){}); }
+    else { window.open("https://wa.me/?text="+encodeURIComponent(msg), "_blank"); }
   }
   else if(a==="copy-upi"){
     var upi = person(t.dataset.id).upi;
@@ -3156,7 +3474,7 @@ function bootEl(){
 function showBootLoading(){
   bootEl().innerHTML =
     '<img class="logo" src="icon-192.png" alt="Wicket Keepers"><h2>Wicket Keepers</h2>'+
-    '<p id="boot-msg">Loading the trip…</p>'+
+    '<p id="boot-msg">Opening your bills…</p>'+
     '<div class="spinner" id="boot-spinner"></div>'+
     '<div id="boot-extra"></div>';
 }
@@ -3176,7 +3494,7 @@ function showSignIn(){
   bootEl().innerHTML =
     '<img class="logo" src="icon-192.png" alt="Wicket Keepers">'+
     '<h2>Wicket Keepers</h2>'+
-    '<p>Sign in with Google to see the itinerary and shared bills.</p>'+
+    '<p>Sign in with Google to see your group’s bills, balances and trips.</p>'+
     '<button class="google-btn" id="google-signin" style="margin-top:18px;max-width:280px;">'+
       '<img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" alt="">'+
       'Sign in with Google</button>';
@@ -3230,6 +3548,7 @@ function teardown(){
   latestSnapshots = { people:null, bills:null, settlements:null, itinerary:null, trip:null };
   stopRequestsListener();
   stopJoinWatch();
+  if(typeof plannerStop === "function") plannerStop();
   adminsCreating = false;
   itinerarySeeded = false;
   if(nowTimer){ clearInterval(nowTimer); nowTimer = null; }
